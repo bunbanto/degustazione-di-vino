@@ -9,7 +9,7 @@
     "lint": "eslint src --ext .js,.jsx,.ts,.tsx"
   },
   "dependencies": {
-    "@imgly/background-removal": "^1.7.0",
+    "@huggingface/transformers": "^4.3.2",
     "axios": "^1.13.5",
     "firebase": "^12.19.0",
     "flag-icons": "^7.6.0",

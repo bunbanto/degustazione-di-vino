@@ -183,7 +183,7 @@ function ClientAddCardPage() {
     setError("");
 
     try {
-      await cardsAPI.create(
+      const createdCard = await cardsAPI.create(
         {
           ...formData,
           anno: formData.anno === "" ? undefined : formData.anno,
@@ -198,6 +198,15 @@ function ClientAddCardPage() {
         },
         imageFile || undefined,
       );
+
+      const savedImage = createdCard.img || createdCard.image;
+      if (
+        imageFile &&
+        (!savedImage || savedImage.includes("/demo/image/upload/wines/default"))
+      ) {
+        await cardsAPI.update(createdCard._id, {}, imageFile);
+      }
+
       router.push(withLang("/cards", lang));
     } catch (err) {
       setError(getApiErrorMessage(err, t(lang, "status.createCardError")));
