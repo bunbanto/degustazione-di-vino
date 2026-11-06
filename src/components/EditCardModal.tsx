@@ -23,6 +23,7 @@ import {
 } from "@/constants/wine";
 import { t, tf } from "@/i18n/i18n";
 import { getLangFromPath } from "@/i18n/routeUtils";
+import { removeImageBackground } from "@/utils/removeImageBackground";
 
 interface EditCardModalProps {
   card: WineCard;
@@ -47,6 +48,7 @@ export default function EditCardModal({
     undefined,
   );
   const [uploadError, setUploadError] = useState<string>("");
+  const [processingImage, setProcessingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -138,18 +140,29 @@ export default function EditCardModal({
   );
 
   const handleFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
       if (validateFile(file)) {
-        setImageFile(file);
+        setProcessingImage(true);
         setRemoveImageFlag(false);
+        setUploadError("");
+        let processedFile = file;
+        try {
+          processedFile = await removeImageBackground(file);
+        } catch (error) {
+          console.error("Background removal failed:", error);
+          setUploadError(t(lang, "form.image.processingFailed"));
+        }
+        setImageFile(processedFile);
         const reader = new FileReader();
         reader.onloadend = () => {
           setImagePreview(reader.result as string);
+          setProcessingImage(false);
         };
-        reader.readAsDataURL(file);
+        reader.onerror = () => setProcessingImage(false);
+        reader.readAsDataURL(processedFile);
       }
     },
-    [validateFile],
+    [validateFile, lang],
   );
 
   // Drag & Drop handlers
@@ -202,6 +215,7 @@ export default function EditCardModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (processingImage) return;
     setSaving(true);
     setError("");
 
@@ -283,7 +297,7 @@ export default function EditCardModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleFile(file);
+      void handleFile(file);
     }
   };
 
@@ -696,6 +710,9 @@ export default function EditCardModal({
               {uploadError && (
                 <p className="text-red-500 text-sm mt-2">{uploadError}</p>
               )}
+              {processingImage && (
+                <p className="text-sm text-rose-600 mt-2">{t(lang, "form.image.processing")}</p>
+              )}
             </div>
 
             {/* Description */}
@@ -716,7 +733,7 @@ export default function EditCardModal({
             <div className="flex gap-4">
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || processingImage}
                 className="flex-1 py-4 bg-gradient-to-r from-rose-600 to-rose-500 dark:from-rose-700 dark:to-rose-600 text-white rounded-lg font-semibold hover:from-rose-700 hover:to-rose-600 dark:hover:from-rose-600 dark:hover:to-rose-500 transition-all shadow-md disabled:opacity-50"
               >
                 {saving ? t(lang, "card.saving") : t(lang, "card.saveChanges")}
@@ -724,7 +741,7 @@ export default function EditCardModal({
               <button
                 type="button"
                 onClick={handleDelete}
-                disabled={saving}
+                disabled={saving || processingImage}
                 className="px-6 py-4 bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400 rounded-lg font-semibold hover:bg-red-200 dark:hover:bg-red-800/50 transition-all disabled:opacity-50"
               >
                 {t(lang, "common.delete")}

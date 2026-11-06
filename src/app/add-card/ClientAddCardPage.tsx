@@ -22,6 +22,7 @@ import {
 } from "@/constants/wine";
 import { t } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
+import { removeImageBackground } from "@/utils/removeImageBackground";
 
 function ClientAddCardPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ function ClientAddCardPage() {
   const [error, setError] = useState("");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string>("");
+  const [processingImage, setProcessingImage] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
 
@@ -102,18 +104,28 @@ function ClientAddCardPage() {
   );
 
   const handleFile = useCallback(
-    (file: File) => {
+    async (file: File) => {
       if (validateFile(file)) {
-        setImageFile(file);
-        // Create preview
+        setProcessingImage(true);
+        setUploadError("");
+        let processedFile = file;
+        try {
+          processedFile = await removeImageBackground(file);
+        } catch (error) {
+          console.error("Background removal failed:", error);
+          setUploadError(t(lang, "form.image.processingFailed"));
+        }
+        setImageFile(processedFile);
         const reader = new FileReader();
         reader.onloadend = () => {
           setImagePreview(reader.result as string);
+          setProcessingImage(false);
         };
-        reader.readAsDataURL(file);
+        reader.onerror = () => setProcessingImage(false);
+        reader.readAsDataURL(processedFile);
       }
     },
-    [validateFile],
+    [validateFile, lang],
   );
 
   // Drag & Drop handlers
@@ -166,6 +178,7 @@ function ClientAddCardPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (processingImage) return;
     setLoading(true);
     setError("");
 
@@ -223,7 +236,7 @@ function ClientAddCardPage() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      handleFile(file);
+      void handleFile(file);
     }
   };
 
@@ -598,6 +611,9 @@ function ClientAddCardPage() {
                 {uploadError && (
                   <p className="text-red-500 text-sm mt-2">{uploadError}</p>
                 )}
+                {processingImage && (
+                  <p className="text-sm text-rose-600 mt-2">{t(lang, "form.image.processing")}</p>
+                )}
               </div>
 
               {/* Description */}
@@ -617,7 +633,7 @@ function ClientAddCardPage() {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || processingImage}
                 className="w-full py-4 bg-gradient-to-r from-rose-600 to-rose-500 dark:from-rose-700 dark:to-rose-600 text-white rounded-lg font-semibold hover:from-rose-700 hover:to-rose-600 dark:hover:from-rose-600 dark:hover:to-rose-500 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading

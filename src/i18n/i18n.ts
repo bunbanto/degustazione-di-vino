@@ -146,6 +146,8 @@ export const messages: Record<Lang, Record<string, string>> = {
     "form.image.limit": "JPG, PNG, WebP (до 5MB)",
     "form.image.allowed": "Дозволені формати: JPG, PNG, WebP",
     "form.image.maxSize": "Максимальний розмір файлу: 5MB",
+    "form.image.processing": "Автоматично видаляємо фон…",
+    "form.image.processingFailed": "Не вдалося видалити фон. Використано оригінал фото.",
     "form.description.placeholder": "Розкажіть про цей напій...",
     "form.back": "← Повернутися назад",
 
@@ -366,6 +368,8 @@ export const messages: Record<Lang, Record<string, string>> = {
     "form.image.limit": "JPG, PNG, WebP (up to 5MB)",
     "form.image.allowed": "Allowed formats: JPG, PNG, WebP",
     "form.image.maxSize": "Maximum file size: 5MB",
+    "form.image.processing": "Removing the background…",
+    "form.image.processingFailed": "Could not remove the background. The original photo will be used.",
     "form.description.placeholder": "Tell us about this drink...",
     "form.back": "← Go back",
 
@@ -585,6 +589,8 @@ export const messages: Record<Lang, Record<string, string>> = {
     "form.image.limit": "JPG, PNG, WebP (fino a 5MB)",
     "form.image.allowed": "Formati consentiti: JPG, PNG, WebP",
     "form.image.maxSize": "Dimensione massima del file: 5MB",
+    "form.image.processing": "Rimozione dello sfondo…",
+    "form.image.processingFailed": "Impossibile rimuovere lo sfondo. Verrà usata la foto originale.",
     "form.description.placeholder": "Racconta questa bevanda...",
     "form.back": "← Torna indietro",
 
