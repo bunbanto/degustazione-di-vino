@@ -19,7 +19,7 @@ import { useUserStore } from "@/store/userStore";
 import { DEFAULT_LANG } from "@/i18n/i18n";
 
 const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "https://wine-server-b5gr.onrender.com"
+  process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
 ).replace(/\/$/, "");
 
 const api = axios.create({

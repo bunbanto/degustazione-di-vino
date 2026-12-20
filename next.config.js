@@ -13,8 +13,7 @@ const nextConfig = {
   async rewrites() {
     // Використовуємо змінну середовища для API URL
     const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL ||
-      "https://wine-server-b5gr.onrender.com";
+      process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app";
     return [
       {
         source: "/api/:path*",

@@ -41,9 +41,9 @@ export default async function Home({
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-rose-200/15 rounded-full blur-3xl animate-pulse" />
       </div>
 
-      <section className="relative h-[70vh] flex items-center justify-center overflow-hidden !bg-amber-50">
-        <div className="absolute inset-0 bg-gradient-to-b from-rose-900/10 to-amber-50/90 z-0" />
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=1920')] bg-cover bg-center opacity-15" />
+      <section className="relative aspect-[2752/1536] min-h-[70vh] flex items-center justify-center overflow-hidden !bg-amber-50">
+        <div className="absolute inset-0 bg-[url('/wine-hero.jpeg')] bg-contain bg-center bg-no-repeat" />
+        <div className="absolute inset-0 bg-gradient-to-b from-amber-50/25 via-amber-50/10 to-amber-50/65 z-0" />
 
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
           <h1 className="text-5xl md:text-7xl font-serif font-bold text-rose-900 drop-shadow-lg mb-6 animate-float">

@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LANGS } from "@/i18n/locales";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://wine-server-b5gr.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app";
 
 interface ApiCard {
   _id: string;
@@ -15,7 +15,10 @@ const SITEMAP_FETCH_TIMEOUT_MS = 8000;
 
 async function fetchWithTimeout(url: string) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), SITEMAP_FETCH_TIMEOUT_MS);
+  const timeoutId = setTimeout(
+    () => controller.abort(),
+    SITEMAP_FETCH_TIMEOUT_MS,
+  );
 
   try {
     return await fetch(url, {
@@ -29,17 +32,23 @@ async function fetchWithTimeout(url: string) {
 
 async function getCardUrls(): Promise<MetadataRoute.Sitemap> {
   try {
-    const firstResponse = await fetchWithTimeout(`${API_BASE_URL}/cards?page=1&limit=200`);
+    const firstResponse = await fetchWithTimeout(
+      `${API_BASE_URL}/cards?page=1&limit=200`,
+    );
     if (!firstResponse.ok) return [];
     const firstPage = (await firstResponse.json()) as {
       results?: ApiCard[];
       totalPages?: number;
     };
-    const cards = Array.isArray(firstPage.results) ? [...firstPage.results] : [];
+    const cards = Array.isArray(firstPage.results)
+      ? [...firstPage.results]
+      : [];
     const totalPages = Math.max(1, Number(firstPage.totalPages) || 1);
 
     for (let page = 2; page <= totalPages; page += 1) {
-      const response = await fetchWithTimeout(`${API_BASE_URL}/cards?page=${page}&limit=200`);
+      const response = await fetchWithTimeout(
+        `${API_BASE_URL}/cards?page=${page}&limit=200`,
+      );
       if (!response.ok) break;
       const data = (await response.json()) as { results?: ApiCard[] };
       if (Array.isArray(data.results)) cards.push(...data.results);
@@ -50,7 +59,8 @@ async function getCardUrls(): Promise<MetadataRoute.Sitemap> {
       .flatMap((card) =>
         SUPPORTED_LANGS.map((lang) => ({
           url: `${SITE_URL}/${lang}/cards/${card._id}`,
-          lastModified: card.updatedAt || card.createdAt || new Date().toISOString(),
+          lastModified:
+            card.updatedAt || card.createdAt || new Date().toISOString(),
           changeFrequency: "weekly" as const,
           priority: 0.7,
         })),

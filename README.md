@@ -26,15 +26,15 @@
 
 Усі сторінки мають префікс мови: `/uk`, `/en` або `/it`. Кореневий URL перенаправляє на англійську версію.
 
-| Шлях | Призначення |
-| --- | --- |
-| `/{lang}` | Головна сторінка |
-| `/{lang}/login` | Вхід і реєстрація |
-| `/{lang}/cards` | Каталог напоїв |
-| `/{lang}/cards/{id}` | Деталі напою |
-| `/{lang}/favorites` | Улюблені напої |
-| `/{lang}/add-card` | Додавання напою |
-| `/{lang}/profile` | Профіль користувача |
+| Шлях                 | Призначення         |
+| -------------------- | ------------------- |
+| `/{lang}`            | Головна сторінка    |
+| `/{lang}/login`      | Вхід і реєстрація   |
+| `/{lang}/cards`      | Каталог напоїв      |
+| `/{lang}/cards/{id}` | Деталі напою        |
+| `/{lang}/favorites`  | Улюблені напої      |
+| `/{lang}/add-card`   | Додавання напою     |
+| `/{lang}/profile`    | Профіль користувача |
 
 ## Структура
 
@@ -64,7 +64,7 @@ npm install
 Створіть `.env.local` на основі `.env.example` і за потреби вкажіть адресу API:
 
 ```env
-NEXT_PUBLIC_API_URL=https://wine-server-b5gr.onrender.com
+NEXT_PUBLIC_API_URL=https://vine-cc3e9-api.web.app
 ```
 
 Якщо змінну не задано, застосунок використовує цей API URL за замовчуванням.
@@ -77,12 +77,12 @@ npm run dev
 
 ## Скрипти
 
-| Команда | Опис |
-| --- | --- |
-| `npm run dev` | Запуск сервера розробки |
-| `npm run build` | Production-збірка |
+| Команда         | Опис                     |
+| --------------- | ------------------------ |
+| `npm run dev`   | Запуск сервера розробки  |
+| `npm run build` | Production-збірка        |
 | `npm run start` | Запуск production-збірки |
-| `npm run lint` | Перевірка ESLint у `src` |
+| `npm run lint`  | Перевірка ESLint у `src` |
 
 ## API
 
@@ -90,5 +90,5 @@ npm run dev
 
 Клієнт взаємодіє з групами маршрутів авторизації, карток напоїв, оцінок, коментарів і улюбленого. Приватні запити надсилають токен Bearer із `localStorage`.
 
-- [API документація (Swagger)](https://wine-server-b5gr.onrender.com/docs/)
+- [API документація (Swagger)](https://vine-cc3e9-api.web.app/docs/)
 - [Репозиторій бекенду](https://github.com/bunbanto/vine-server)
