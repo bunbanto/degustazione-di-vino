@@ -24,7 +24,7 @@ env:
       - BUILD
       - RUNTIME
   - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
-    value: vine-cc3e9.firebaseapp.com
+    value: degustazione.app
     availability:
       - BUILD
       - RUNTIME

@@ -12,12 +12,25 @@ const nextConfig = {
   },
   async rewrites() {
     // Використовуємо змінну середовища для API URL
-    const apiUrl =
-      process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app";
+    const apiUrl = (
+      process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
+    ).replace(/\/$/, "");
+    const firebaseProjectId =
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "vine-cc3e9";
+    const firebaseAuthHost = `https://${firebaseProjectId}.firebaseapp.com`;
+
     return [
       {
         source: "/api/:path*",
         destination: `${apiUrl}/:path*`,
+      },
+      {
+        source: "/__/auth/:path*",
+        destination: `${firebaseAuthHost}/__/auth/:path*`,
+      },
+      {
+        source: "/__/firebase/:path*",
+        destination: `${firebaseAuthHost}/__/firebase/:path*`,
       },
     ];
   },
