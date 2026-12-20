@@ -1,0 +1,17 @@
+{
+  "apphosting": {
+    "backendId": "degustazione-di-vino",
+    "rootDir": "/",
+    "ignore": [
+      "node_modules",
+      ".git",
+      ".next",
+      ".vercel",
+      ".env",
+      ".env.local",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "functions"
+    ]
+  }
+}
