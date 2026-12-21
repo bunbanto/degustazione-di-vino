@@ -82,6 +82,96 @@ test("api error helpers extract server errors and clearAuthSession resets auth s
       apiMod.isApiNetworkError({ isAxiosError: true, response: undefined }),
       true,
     );
+
+    const mockFile = { name: "bottle.png", size: 1234 };
+    const recovery = apiMod.getCreateRecoveryPatch(
+      {
+        name: "Bolla",
+        description: "Fresh and fruity",
+        frizzante: true,
+        unfiltered: false,
+      },
+      {
+        _id: "card-1",
+        name: "Bolla",
+        type: "wine",
+        color: "bianco",
+        alcohol: 11,
+        winery: "Bolla",
+        country: "Italy",
+        price: 12,
+        rating: 0,
+        description: "",
+        frizzante: false,
+        img: "https://res.cloudinary.com/demo/image/upload/wines/default.jpg",
+      },
+      mockFile,
+    );
+    assert.deepEqual(recovery, {
+      patch: {
+        description: "Fresh and fruity",
+        frizzante: true,
+      },
+      needsImageUpload: true,
+    });
+
+    const beerRecovery = apiMod.getCreateRecoveryPatch(
+      {
+        name: "Craft IPA",
+        type: "beer",
+        description: "Hoppy unfiltered IPA",
+        unfiltered: true,
+      },
+      {
+        _id: "card-2",
+        name: "Craft IPA",
+        type: "beer",
+        color: "light",
+        alcohol: 6,
+        winery: "Brewer",
+        country: "Ukraine",
+        price: 4,
+        rating: 0,
+        description: "",
+        unfiltered: false,
+        img: "https://res.cloudinary.com/demo/image/upload/wines/default.jpg",
+      },
+    );
+    assert.deepEqual(beerRecovery, {
+      patch: {
+        description: "Hoppy unfiltered IPA",
+        unfiltered: true,
+      },
+      needsImageUpload: false,
+    });
+
+    const noRecovery = apiMod.getCreateRecoveryPatch(
+      {
+        name: "Bolla",
+        description: "Fresh and fruity",
+        frizzante: true,
+        unfiltered: false,
+      },
+      {
+        _id: "card-1",
+        name: "Bolla",
+        type: "wine",
+        color: "bianco",
+        alcohol: 11,
+        winery: "Bolla",
+        country: "Italy",
+        price: 12,
+        rating: 0,
+        description: "Fresh and fruity",
+        frizzante: true,
+        img: "https://res.cloudinary.com/dbmaxi3cc/image/upload/v1/wines/bolla.png",
+      },
+      mockFile,
+    );
+    assert.deepEqual(noRecovery, {
+      patch: {},
+      needsImageUpload: false,
+    });
   } finally {
     if (originalNavigator) {
       Object.defineProperty(globalThis, "navigator", originalNavigator);

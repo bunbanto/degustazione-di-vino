@@ -83,7 +83,7 @@ function ClientAddCardPage() {
     setError("");
 
     try {
-      const createdCard = await cardsAPI.create(
+      await cardsAPI.create(
         {
           ...formData,
           anno: formData.anno === "" ? undefined : formData.anno,
@@ -99,14 +99,6 @@ function ClientAddCardPage() {
         imageFile || undefined,
       );
 
-      const savedImage = createdCard.img || createdCard.image;
-      if (
-        imageFile &&
-        (!savedImage || savedImage.includes("/demo/image/upload/wines/default"))
-      ) {
-        await cardsAPI.update(createdCard._id, {}, imageFile);
-      }
-
       router.push(withLang("/cards", lang));
     } catch (err) {
       setError(getApiErrorMessage(err, t(lang, "status.createCardError")));
@@ -117,29 +109,35 @@ function ClientAddCardPage() {
 
   const handleChange = (field: string, value: string | number | boolean) => {
     if (field === "type" && typeof value === "string") {
-      const currentDefaultAlcohol = getDefaultAlcoholForType(formData.type);
-      const nextDefaultAlcohol = getDefaultAlcoholForType(value);
+      setFormData((prev) => {
+        const currentDefaultAlcohol =
+          prev.type === "other"
+            ? prev.alcohol
+            : getDefaultAlcoholForType(prev.type);
+        const nextDefaultAlcohol =
+          value === "other" ? prev.alcohol : getDefaultAlcoholForType(value);
 
-      setFormData({
-        ...formData,
-        type: value,
-        sweetness: isWineDrinkType(value) ? formData.sweetness : "",
-        color: hasDrinkColorOptions(value)
-          ? getDrinkColorOptions(value).includes(formData.color)
-            ? formData.color
-            : getDefaultColorForType(value)
-          : "bianco",
-        frizzante: isWineDrinkType(value) ? formData.frizzante : false,
-        unfiltered: isBeerDrinkType(value) ? formData.unfiltered : false,
-        alcohol:
-          formData.alcohol === currentDefaultAlcohol
-            ? nextDefaultAlcohol
-            : formData.alcohol,
+        return {
+          ...prev,
+          type: value,
+          sweetness: isWineDrinkType(value) ? prev.sweetness : "",
+          color: hasDrinkColorOptions(value)
+            ? getDrinkColorOptions(value).includes(prev.color)
+              ? prev.color
+              : getDefaultColorForType(value)
+            : "bianco",
+          frizzante: isWineDrinkType(value) ? prev.frizzante : false,
+          unfiltered: isBeerDrinkType(value) ? prev.unfiltered : false,
+          alcohol:
+            prev.alcohol === currentDefaultAlcohol
+              ? nextDefaultAlcohol
+              : prev.alcohol,
+        };
       });
       return;
     }
 
-    setFormData({ ...formData, [field]: value });
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -443,10 +441,15 @@ function ClientAddCardPage() {
 
               {/* Description */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label
+                  htmlFor="add-card-description"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
                   {t(lang, "form.description")}
                 </label>
                 <textarea
+                  id="add-card-description"
+                  name="description"
                   rows={4}
                   value={formData.description}
                   onChange={(e) => handleChange("description", e.target.value)}

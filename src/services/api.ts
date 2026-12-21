@@ -280,6 +280,38 @@ export const authAPI = {
   },
 };
 
+export function getCreateRecoveryPatch(
+  submittedCard: Partial<WineCard>,
+  createdCard: WineCard,
+  imageFile?: File,
+): { patch: Partial<WineCard>; needsImageUpload: boolean } {
+  const savedImage = createdCard.img || createdCard.image || "";
+  const needsImageUpload = Boolean(
+    imageFile &&
+      (!savedImage || savedImage.includes("/demo/image/upload/wines/default")),
+  );
+
+  const patch: Partial<WineCard> = {};
+  const submittedDescription = submittedCard.description ?? "";
+
+  if (
+    submittedDescription !== "" &&
+    (createdCard.description ?? "") !== submittedDescription
+  ) {
+    patch.description = submittedDescription;
+  }
+
+  if (submittedCard.frizzante === true && createdCard.frizzante !== true) {
+    patch.frizzante = true;
+  }
+
+  if (submittedCard.unfiltered === true && createdCard.unfiltered !== true) {
+    patch.unfiltered = true;
+  }
+
+  return { patch, needsImageUpload };
+}
+
 export const cardsAPI = {
   getAll: async (
     filters?: FilterParams,
@@ -429,12 +461,30 @@ export const cardsAPI = {
     if (imageFile) formData.append("img", imageFile);
 
     const response = await api.post("/cards", formData);
+    let createdCard: WineCard = response.data;
 
     if (typeof window !== "undefined") {
       hybridCache.clearByType("cards");
     }
 
-    return response.data;
+    const { patch, needsImageUpload } = getCreateRecoveryPatch(
+      card,
+      createdCard,
+      imageFile,
+    );
+
+    if (
+      createdCard?._id &&
+      (needsImageUpload || Object.keys(patch).length > 0)
+    ) {
+      createdCard = await cardsAPI.update(
+        createdCard._id,
+        patch,
+        needsImageUpload ? imageFile : undefined,
+      );
+    }
+
+    return createdCard;
   },
 
   update: async (
