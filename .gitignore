@@ -9,6 +9,5 @@ npm-debug.log*
 
 .DS_Store
 coverage
-.vercel
 .tsbuildinfo
 TODO.md

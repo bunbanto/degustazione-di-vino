@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { SUPPORTED_LANGS } from "@/i18n/locales";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app";
+const API_BASE_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
+).replace(/\/$/, "");
 
 interface ApiCard {
   _id: string;

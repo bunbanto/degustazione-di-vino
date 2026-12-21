@@ -20,8 +20,9 @@ interface MetadataCard {
 }
 
 async function getCardData(id: string) {
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app";
+  const API_BASE_URL = (
+    process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
+  ).replace(/\/$/, "");
 
   try {
     const response = await fetch(`${API_BASE_URL}/cards/${id}`, {
