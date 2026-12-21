@@ -23,6 +23,7 @@ import type { WineCard as WineCardType } from "@/types";
 
 interface WineCardProps {
   card: WineCardType;
+  priority?: boolean;
   onRate?: (id: string, rating: number) => Promise<void> | void;
   onToggleFavorite?: (id: string) => Promise<void>;
   onDelete?: (id: string) => Promise<void> | void;
@@ -34,6 +35,7 @@ const DEFAULT_IMAGE_URL =
 
 export default function WineCardComponent({
   card,
+  priority = false,
   onRate,
   onToggleFavorite,
   onDelete,
@@ -114,6 +116,7 @@ export default function WineCardComponent({
           isFavorite={isFavorite}
           isFavoriteLoading={isFavoriteLoading}
           lang={lang}
+          priority={priority}
           onImageOpen={() => setIsImageModalOpen(true)}
           onToggleFavorite={handleToggleFavorite}
         />

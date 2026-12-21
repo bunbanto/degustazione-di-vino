@@ -9,6 +9,8 @@ interface CountrySelectProps {
   value: string;
   lang: Lang;
   onChange: (country: string) => void;
+  inputId?: string;
+  name?: string;
 }
 
 function normalizeSearch(value: string) {
@@ -18,7 +20,13 @@ function normalizeSearch(value: string) {
     .toLocaleLowerCase();
 }
 
-export default function CountrySelect({ value, lang, onChange }: CountrySelectProps) {
+export default function CountrySelect({
+  value,
+  lang,
+  onChange,
+  inputId,
+  name,
+}: CountrySelectProps) {
   const listboxId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -49,11 +57,13 @@ export default function CountrySelect({ value, lang, onChange }: CountrySelectPr
   return (
     <div className="relative">
       <input
+        id={inputId}
+        name={name}
         type="text"
         role="combobox"
         aria-autocomplete="list"
-        aria-expanded={isOpen}
-        aria-controls={listboxId}
+        aria-expanded={isOpen && visibleOptions.length > 0}
+        aria-controls={isOpen && visibleOptions.length > 0 ? listboxId : undefined}
         aria-activedescendant={isOpen && visibleOptions[activeIndex] ? `${listboxId}-${visibleOptions[activeIndex].code}` : undefined}
         value={isOpen ? query : selectedOption?.name ?? value}
         onFocus={() => {
@@ -92,14 +102,14 @@ export default function CountrySelect({ value, lang, onChange }: CountrySelectPr
         placeholder={lang === "uk" ? "Пошук країни..." : lang === "it" ? "Cerca un paese..." : "Search countries..."}
         autoComplete="off"
       />
-      {isOpen && (
-        <ul
-          id={listboxId}
-          role="listbox"
-          className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800"
-        >
-          {visibleOptions.length ? (
-            visibleOptions.map((option, index) => (
+      {isOpen &&
+        (visibleOptions.length ? (
+          <ul
+            id={listboxId}
+            role="listbox"
+            className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-600 dark:bg-gray-800"
+          >
+            {visibleOptions.map((option, index) => (
               <li
                 id={`${listboxId}-${option.code}`}
                 key={option.code}
@@ -113,14 +123,20 @@ export default function CountrySelect({ value, lang, onChange }: CountrySelectPr
                 <span aria-hidden="true" className={`fi fi-${option.code}`} />
                 {option.name}
               </li>
-            ))
-          ) : (
-            <li className="px-4 py-2 text-sm text-gray-500 dark:text-gray-400">
-              {lang === "uk" ? "Країн не знайдено" : lang === "it" ? "Nessun paese trovato" : "No countries found"}
-            </li>
-          )}
-        </ul>
-      )}
+            ))}
+          </ul>
+        ) : (
+          <div
+            role="status"
+            className="absolute z-50 mt-1 w-full rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm text-gray-500 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-400"
+          >
+            {lang === "uk"
+              ? "Країн не знайдено"
+              : lang === "it"
+                ? "Nessun paese trovato"
+                : "No countries found"}
+          </div>
+        ))}
     </div>
   );
 }

@@ -19,7 +19,7 @@ import {
 import { WineCard, FilterParams, SortField, SortDirection } from "@/types";
 import { useUserStore } from "@/store/userStore";
 import { SORT_FIELDS, getSortFieldLabel } from "@/constants/sort";
-import { t, tf } from "@/i18n/i18n";
+import { t, tfPlural } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
 
 const ITEMS_PER_PAGE = 6;
@@ -431,7 +431,7 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
               {t(lang, "cards.page.title")}
             </h1>
             <p className="text-rose-700 dark:text-rose-400 text-sm">
-              {tf(lang, "cards.count", { count: totalCount })}
+              {tfPlural(lang, "cards.count", totalCount)}
             </p>
           </div>
 
@@ -552,10 +552,11 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    {cards.map((card) => (
+                    {cards.map((card, index) => (
                       <WineCardComponent
                         key={card._id}
                         card={card}
+                        priority={index === 0}
                         onRate={handleRate}
                         onToggleFavorite={handleToggleFavorite}
                         onDelete={handleDelete}

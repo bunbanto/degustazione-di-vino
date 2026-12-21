@@ -163,11 +163,17 @@ export default function ClientLoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             {isRegister && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label
+                  htmlFor="login-name"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
                   {t(lang, "login.name")}
                 </label>
                 <input
+                  id="login-name"
+                  name="name"
                   type="text"
+                  autoComplete="name"
                   required
                   value={formData.name}
                   onChange={(e) =>
@@ -180,11 +186,17 @@ export default function ClientLoginPage() {
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label
+                htmlFor="login-email"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
                 Email
               </label>
               <input
+                id="login-email"
+                name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={formData.email}
                 onChange={(e) =>
@@ -196,11 +208,17 @@ export default function ClientLoginPage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+              <label
+                htmlFor="login-password"
+                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+              >
                 {t(lang, "login.password")}
               </label>
               <input
+                id="login-password"
+                name="password"
                 type="password"
+                autoComplete={isRegister ? "new-password" : "current-password"}
                 required
                 minLength={6}
                 value={formData.password}

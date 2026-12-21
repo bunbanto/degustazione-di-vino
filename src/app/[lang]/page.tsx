@@ -41,7 +41,7 @@ export default async function Home({
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-rose-200/15 rounded-full blur-3xl animate-pulse" />
       </div>
 
-      <section className="relative min-h-[68vh] sm:min-h-[70vh] lg:aspect-[2752/1536] flex items-center justify-center overflow-hidden !bg-amber-50 py-14 sm:py-16">
+      <section className="relative w-full min-h-[68vh] sm:min-h-[70vh] lg:min-h-0 lg:aspect-[2752/1536] flex items-center justify-center overflow-hidden !bg-amber-50 py-14 sm:py-16">
         <div className="absolute inset-0 bg-[url('/wine-hero.jpeg')] bg-cover lg:bg-contain bg-center bg-no-repeat" />
         <div className="absolute inset-0 bg-gradient-to-b from-amber-50/35 via-amber-50/20 to-amber-50/75 z-0" />
 

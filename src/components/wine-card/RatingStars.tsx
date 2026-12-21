@@ -1,4 +1,5 @@
 import { RatingLoader } from "@/components/Loaders";
+import { t, type Lang } from "@/i18n/i18n";
 
 const STARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -34,6 +35,7 @@ interface RatingStarsProps {
   currentRating: number;
   isLoading: boolean;
   isAuthenticated: boolean;
+  lang: Lang;
   onHover: (rating: number) => void;
   onRate: (rating: number) => void;
 }
@@ -42,6 +44,7 @@ export function RatingStars({
   currentRating,
   isLoading,
   isAuthenticated,
+  lang,
   onHover,
   onRate,
 }: RatingStarsProps) {
@@ -74,8 +77,11 @@ export function RatingStars({
           step="0.1"
           value={safeRating}
           disabled={isLoading}
-          aria-label="Rate this wine from 0 to 10"
-          className="min-w-0 flex-1 accent-yellow-400 disabled:cursor-not-allowed"
+          aria-label={t(lang, "rating.ariaLabel")}
+          className="min-w-0 flex-1 h-2 rounded-full appearance-none cursor-pointer disabled:cursor-not-allowed accent-amber-500 dark:accent-yellow-400 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-amber-500 dark:[&::-webkit-slider-thumb]:bg-yellow-400 [&::-webkit-slider-thumb]:shadow [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-amber-500 dark:[&::-moz-range-thumb]:bg-yellow-400"
+          style={{
+            background: `linear-gradient(to right, #f59e0b 0%, #f59e0b ${safeRating * 10}%, rgba(148, 163, 184, 0.28) ${safeRating * 10}%, rgba(148, 163, 184, 0.28) 100%)`,
+          }}
           onChange={(event) => onHover(Number(event.target.value))}
           onPointerUp={(event) => commitRating(event.currentTarget.value)}
           onKeyUp={(event) => {

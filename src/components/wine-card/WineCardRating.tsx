@@ -68,6 +68,7 @@ export function WineCardRating({
         currentRating={currentRating}
         isLoading={isRatingLoading}
         isAuthenticated={isAuthenticated}
+        lang={lang}
         onHover={onHover}
         onRate={onRate}
       />

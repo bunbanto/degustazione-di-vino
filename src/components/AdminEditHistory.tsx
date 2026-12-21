@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AdminEdit } from "@/types";
 import { t, type Lang } from "@/i18n/i18n";
@@ -72,6 +73,38 @@ function isImageUrl(value: unknown): value is string {
   );
 }
 
+function HistoryThumbnail({ src, alt }: { src: string; alt: string }) {
+  const [imgStage, setImgStage] = useState<"optimized" | "unoptimized" | "error">("optimized");
+
+  useEffect(() => {
+    setImgStage("optimized");
+  }, [src]);
+
+  if (imgStage === "error") {
+    return (
+      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-gray-100 dark:bg-dark-900 text-rose-400">
+        <span aria-hidden="true">🍷</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gray-100 dark:bg-dark-900">
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="56px"
+        unoptimized={imgStage === "unoptimized"}
+        onError={() =>
+          setImgStage((prev) => (prev === "optimized" ? "unoptimized" : "error"))
+        }
+        className="object-cover transition-transform group-hover:scale-105"
+      />
+    </span>
+  );
+}
+
 function renderImageValue(value: unknown, kind: "old" | "new", lang: Lang) {
   const label = getImageChangeLabel(kind, lang);
 
@@ -93,15 +126,7 @@ function renderImageValue(value: unknown, kind: "old" | "new", lang: Lang) {
       rel="noreferrer"
       className="group flex min-w-0 items-center gap-3 rounded-lg border border-gray-200/70 dark:border-gray-600/60 bg-white/60 dark:bg-dark-800/60 p-2 transition-colors hover:border-rose-300 dark:hover:border-rose-700"
     >
-      <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-gray-100 dark:bg-dark-900">
-        <Image
-          src={value}
-          alt={label}
-          fill
-          sizes="56px"
-          className="object-cover transition-transform group-hover:scale-105"
-        />
-      </span>
+      <HistoryThumbnail src={value} alt={label} />
       <span className="min-w-0">
         <span className="block text-[11px] font-medium uppercase tracking-wide text-gray-500 dark:text-gray-400">
           {label}

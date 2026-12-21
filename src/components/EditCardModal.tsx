@@ -21,7 +21,7 @@ import {
   normalizeWineStyle,
   normalizeWineType,
 } from "@/constants/wine";
-import { t, tf } from "@/i18n/i18n";
+import { t, tfPlural } from "@/i18n/i18n";
 import { getLangFromPath } from "@/i18n/routeUtils";
 
 interface EditCardModalProps {
@@ -513,9 +513,7 @@ export default function EditCardModal({
                 <div className="flex gap-2 text-sm text-gray-600 dark:text-gray-400">
                   <div>{t(lang, "card.averageRating")}</div>
                   <div className="text-gray-500">
-                    {tf(lang, "common.ratingsCount", {
-                      count: card.ratings?.length || 0,
-                    })}
+                    {tfPlural(lang, "common.ratingsCount", card.ratings?.length || 0)}
                   </div>
                 </div>
               </div>

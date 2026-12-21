@@ -81,8 +81,13 @@ const themeScript = `
       if (pathLang === "uk" || pathLang === "en" || pathLang === "it") {
         document.documentElement.lang = pathLang;
       }
+      var isHome = new RegExp("^/(uk|en|it)?/?$").test(
+        window.location.pathname || "/",
+      );
       var savedTheme = localStorage.getItem("theme");
-      if (savedTheme === "dark") {
+      if (isHome) {
+        document.documentElement.classList.remove("dark");
+      } else if (savedTheme === "dark") {
         document.documentElement.classList.add("dark");
       } else if (savedTheme === "light") {
         document.documentElement.classList.remove("dark");

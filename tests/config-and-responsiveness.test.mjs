@@ -51,6 +51,8 @@ test("client components place 'use client' on the very first line", () => {
     "src/components/Footer.tsx",
     "src/components/CommentsSection.tsx",
     "src/components/WineCard.tsx",
+    "src/components/wine-card/ImagePreviewModal.tsx",
+    "src/components/wine-card/WineCardImage.tsx",
     "src/components/CardsContent.tsx",
     "src/components/withAuth.tsx",
     "src/app/add-card/ClientAddCardPage.tsx",
@@ -67,5 +69,57 @@ test("client components place 'use client' on the very first line", () => {
       firstLine === '"use client";' || firstLine === "'use client';",
       `${file} must start with "use client"; on line 1`,
     );
+  }
+});
+
+test("layout themeScript compiles as valid browser JS and detects home routes", () => {
+  const layoutSource = fs.readFileSync(path.resolve("src/app/layout.tsx"), "utf8");
+  const match = layoutSource.match(/const themeScript\s*=\s*(`[\s\S]*?`);/);
+  assert.ok(match, "themeScript template literal should exist in layout.tsx");
+
+  const renderedScript = new Function(`return ${match[1]};`)();
+  assert.doesNotThrow(() => new Function(renderedScript));
+
+  const homePaths = ["/", "/en", "/en/", "/uk", "/uk/", "/it", "/it/"];
+  const appPaths = ["/en/cards", "/uk/login", "/en/favorites", "/uk/cards/123"];
+
+  const fakeWin = (pathname) => {
+    const classList = new Set(["dark"]);
+    return {
+      classList,
+      window: { location: { pathname } },
+      document: {
+        documentElement: {
+          lang: "en",
+          classList: {
+            add: (c) => classList.add(c),
+            remove: (c) => classList.delete(c),
+          },
+        },
+      },
+      localStorage: {
+        getItem: () => "dark",
+      },
+    };
+  };
+
+  for (const pathname of homePaths) {
+    const ctx = fakeWin(pathname);
+    new Function("window", "document", "localStorage", renderedScript)(
+      ctx.window,
+      ctx.document,
+      ctx.localStorage,
+    );
+    assert.equal(ctx.classList.has("dark"), false, `${pathname} must stay light even when saved theme is dark`);
+  }
+
+  for (const pathname of appPaths) {
+    const ctx = fakeWin(pathname);
+    new Function("window", "document", "localStorage", renderedScript)(
+      ctx.window,
+      ctx.document,
+      ctx.localStorage,
+    );
+    assert.equal(ctx.classList.has("dark"), true, `${pathname} must apply saved dark theme`);
   }
 });

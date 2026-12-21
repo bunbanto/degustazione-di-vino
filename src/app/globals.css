@@ -502,12 +502,30 @@ body {
 
 /* Примусова світла тема для body на головній */
 body:has(main.home-page) {
+  --foreground-rgb: 64, 14, 18;
+  color: rgb(64, 14, 18) !important;
   background: linear-gradient(
     135deg,
     rgba(255, 251, 235, 0.98) 0%,
     rgba(253, 244, 244, 0.98) 50%,
     rgba(255, 240, 245, 0.98) 100%
   ) rgb(255, 251, 235) !important;
+}
+
+body:has(main.home-page) .liquid-glass {
+  background: rgba(255, 255, 255, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.65) !important;
+  color: #881337 !important;
+}
+
+body:has(main.home-page) .liquid-glass-heavy {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.75) !important;
+  color: #881337 !important;
+}
+
+body:has(main.home-page) .liquid-btn-wine {
+  color: #ffffff !important;
 }
 
 /* Примусова світла тема для Navbar на головній */

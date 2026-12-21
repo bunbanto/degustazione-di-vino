@@ -45,8 +45,8 @@ export const messages: Record<Lang, Record<string, string>> = {
     "home.features.title": "Наші переваги",
     "home.feature1.title": "Великий вибір",
     "home.feature1.body": "Колекція найкращих вин з усього світу",
-    "home.feature2.title": "Рейтингами",
-    "home.feature2.body": "Діляться своїми враженнями та оцінюють вина",
+    "home.feature2.title": "Рейтинги",
+    "home.feature2.body": "Діліться своїми враженнями та оцінюйте вина",
     "home.feature3.title": "Спільнота",
     "home.feature3.body": "Спілкуйтеся з любителями вин",
 
@@ -57,7 +57,7 @@ export const messages: Record<Lang, Record<string, string>> = {
 
     "error.title": "Щось пішло не так",
     "error.subtitle":
-      "Ми змогли униконатити цю дію. Спробуйте повернутися сторінку або перезавантажити.",
+      "Ми не змогли виконати цю дію. Спробуйте повернутися або перезавантажити сторінку.",
     "error.retry": "Спробувати ще раз",
     "error.backCatalog": "До каталогу",
     "error.backHome": "На головну",
@@ -67,6 +67,9 @@ export const messages: Record<Lang, Record<string, string>> = {
 
     "cards.page.title": "Каталог",
     "cards.count": "{count} пропозицій",
+    "cards.count.one": "{count} пропозиція",
+    "cards.count.few": "{count} пропозиції",
+    "cards.count.many": "{count} пропозицій",
     "cards.empty.title": "Напої не знайдено",
     "cards.empty.body": "Спробуйте змінити фільтри",
     "cards.sort": "Сортування:",
@@ -185,6 +188,11 @@ export const messages: Record<Lang, Record<string, string>> = {
     "common.or": "або",
     "common.outOfTen": "із 10",
     "common.ratingsCount": "({count} оцінок)",
+    "common.ratingsCount.one": "({count} оцінка)",
+    "common.ratingsCount.few": "({count} оцінки)",
+    "common.ratingsCount.many": "({count} оцінок)",
+    "rating.ariaLabel": "Оцінити напій від 0 до 10",
+    "card.openImagePreview": "Збільшити фото: {name}",
     "pagination.previous": "Попередня",
     "pagination.next": "Наступна",
     "pagination.pageLabel": "Сторінка {page}",
@@ -311,6 +319,9 @@ export const messages: Record<Lang, Record<string, string>> = {
 
     "cards.page.title": "Catalog",
     "cards.count": "{count} drinks",
+    "cards.count.one": "{count} drink",
+    "cards.count.few": "{count} drinks",
+    "cards.count.many": "{count} drinks",
     "cards.empty.title": "No drinks found",
     "cards.empty.body": "Try changing the filters",
     "cards.sort": "Sort:",
@@ -428,6 +439,11 @@ export const messages: Record<Lang, Record<string, string>> = {
     "common.or": "or",
     "common.outOfTen": "out of 10",
     "common.ratingsCount": "({count} ratings)",
+    "common.ratingsCount.one": "({count} rating)",
+    "common.ratingsCount.few": "({count} ratings)",
+    "common.ratingsCount.many": "({count} ratings)",
+    "rating.ariaLabel": "Rate this drink from 0 to 10",
+    "card.openImagePreview": "Enlarge photo: {name}",
     "pagination.previous": "Previous",
     "pagination.next": "Next",
     "pagination.pageLabel": "Page {page}",
@@ -553,6 +569,9 @@ export const messages: Record<Lang, Record<string, string>> = {
 
     "cards.page.title": "Catalogo",
     "cards.count": "{count} bevande",
+    "cards.count.one": "{count} bevanda",
+    "cards.count.few": "{count} bevande",
+    "cards.count.many": "{count} bevande",
     "cards.empty.title": "Nessuna bevanda trovata",
     "cards.empty.body": "Prova a cambiare i filtri",
     "cards.sort": "Ordina:",
@@ -670,6 +689,11 @@ export const messages: Record<Lang, Record<string, string>> = {
     "common.or": "o",
     "common.outOfTen": "su 10",
     "common.ratingsCount": "({count} valutazioni)",
+    "common.ratingsCount.one": "({count} valutazione)",
+    "common.ratingsCount.few": "({count} valutazioni)",
+    "common.ratingsCount.many": "({count} valutazioni)",
+    "rating.ariaLabel": "Valuta questa bevanda da 0 a 10",
+    "card.openImagePreview": "Ingrandisci foto: {name}",
     "pagination.previous": "Precedente",
     "pagination.next": "Successiva",
     "pagination.pageLabel": "Pagina {page}",
@@ -764,4 +788,24 @@ export function tf(
     (message, [name, value]) => message.replaceAll(`{${name}}`, String(value)),
     t(lang, key),
   );
+}
+
+export function tfPlural(
+  lang: Lang,
+  baseKey: string,
+  count: number,
+  values: Record<string, string | number> = {},
+): string {
+  const category = new Intl.PluralRules(lang).select(count);
+  const candidateKey =
+    category === "one"
+      ? `${baseKey}.one`
+      : category === "few"
+        ? `${baseKey}.few`
+        : `${baseKey}.many`;
+
+  const resolvedKey =
+    messages[lang]?.[candidateKey] !== undefined ? candidateKey : baseKey;
+
+  return tf(lang, resolvedKey, { count, ...values });
 }

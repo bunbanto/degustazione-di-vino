@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { t } from "@/i18n/i18n";
 import type { Lang } from "@/i18n/i18n";
@@ -15,8 +18,28 @@ export function ImagePreviewModal({
   lang,
   onClose,
 }: ImagePreviewModalProps) {
+  const [imgStage, setImgStage] = useState<"optimized" | "unoptimized" | "error">("optimized");
+
+  useEffect(() => {
+    setImgStage("optimized");
+  }, [imageUrl]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={imageAlt}
       className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
       onClick={onClose}
     >
@@ -44,16 +67,27 @@ export function ImagePreviewModal({
         </svg>
       </button>
       <div
-        className="relative h-[90vh] w-[95vw] max-w-6xl"
+        className="relative h-[90vh] w-[95vw] max-w-6xl flex items-center justify-center"
         onClick={(event) => event.stopPropagation()}
       >
-        <Image
-          src={imageUrl}
-          alt={imageAlt}
-          fill
-          sizes="95vw"
-          className="object-contain"
-        />
+        {imgStage === "error" ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl bg-black/50 px-8 py-10 text-center text-white/85">
+            <span className="text-5xl mb-3" aria-hidden="true">🍷</span>
+            <p className="text-base font-medium">{imageAlt}</p>
+          </div>
+        ) : (
+          <Image
+            src={imageUrl}
+            alt={imageAlt}
+            fill
+            sizes="95vw"
+            unoptimized={imgStage === "unoptimized"}
+            onError={() =>
+              setImgStage((prev) => (prev === "optimized" ? "unoptimized" : "error"))
+            }
+            className="object-contain"
+          />
+        )}
       </div>
     </div>
   );

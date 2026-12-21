@@ -113,7 +113,7 @@ export default function FilterPanel({
   };
 
   return (
-    <div className="liquid-glass-heavy fluid-rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
+    <div className="liquid-glass-heavy fluid-rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain">
       {/* Header with glass effect */}
       <div className="flex items-center justify-between gap-2">
         <button
@@ -178,14 +178,25 @@ export default function FilterPanel({
         </div>
       </div>
 
-      <div className={isMobileOpen ? "block mt-5" : "hidden lg:block lg:mt-6"}>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          applyFilters();
+        }}
+        className={isMobileOpen ? "block mt-5" : "hidden lg:block lg:mt-6"}
+      >
       {/* Search with liquid input */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="filter-search"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
           {t(lang, "filter.search")}
         </label>
         <div className="relative">
           <input
+            id="filter-search"
+            name="search"
             type="text"
             placeholder={t(lang, "filter.search.placeholder")}
             value={localFilters.search || ""}
@@ -197,10 +208,15 @@ export default function FilterPanel({
 
       {/* Country filter */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="filter-country"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
           {t(lang, "form.country")}
         </label>
         <CountrySelect
+          inputId="filter-country"
+          name="country"
           value={localFilters.country || ""}
           lang={lang}
           onChange={(country) => handleChange("country", country)}
@@ -217,6 +233,7 @@ export default function FilterPanel({
         </label>
         <select
           id="wine-type-filter"
+          name="type"
           value={localFilters.type || ""}
           onChange={(e) => handleChange("type", e.target.value)}
           className="liquid-select"
@@ -242,6 +259,7 @@ export default function FilterPanel({
             </label>
             <select
               id="wine-color-filter"
+              name="color"
               value={localFilters.color || ""}
               onChange={(e) => handleChange("color", e.target.value)}
               className="liquid-select"
@@ -266,6 +284,7 @@ export default function FilterPanel({
                 </label>
                 <select
                   id="wine-sweetness-filter"
+                  name="sweetness"
                   value={localFilters.sweetness || ""}
                   onChange={(e) => handleChange("sweetness", e.target.value)}
                   className="liquid-select"
@@ -280,9 +299,14 @@ export default function FilterPanel({
               </div>
 
               <div className="mb-6">
-                <label className="flex items-center gap-3 cursor-pointer group">
+                <label
+                  htmlFor="filter-frizzante"
+                  className="flex items-center gap-3 cursor-pointer group"
+                >
                   <div className="relative">
                     <input
+                      id="filter-frizzante"
+                      name="frizzante"
                       type="checkbox"
                       checked={localFilters.frizzante === true}
                       onChange={(e) =>
@@ -306,9 +330,14 @@ export default function FilterPanel({
 
           {showBeerFilters && (
             <div className="mb-6">
-              <label className="flex items-center gap-3 cursor-pointer group">
+              <label
+                htmlFor="filter-unfiltered"
+                className="flex items-center gap-3 cursor-pointer group"
+              >
                 <div className="relative">
                   <input
+                    id="filter-unfiltered"
+                    name="unfiltered"
                     type="checkbox"
                     checked={localFilters.unfiltered === true}
                     onChange={(e) =>
@@ -333,14 +362,20 @@ export default function FilterPanel({
 
       {/* Price Range */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+        <label
+          htmlFor="filter-min-price"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
           {t(lang, "filter.price")}
         </label>
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="flex-1 min-w-0">
             <input
+              id="filter-min-price"
+              name="minPrice"
               type="number"
               min="0"
+              aria-label={`${t(lang, "filter.price")} — ${t(lang, "filter.price.from")}`}
               placeholder={t(lang, "filter.price.from")}
               value={localFilters.minPrice || ""}
               onChange={(e) =>
@@ -355,8 +390,11 @@ export default function FilterPanel({
           <span className="text-gray-400 shrink-0">—</span>
           <div className="flex-1 min-w-0">
             <input
+              id="filter-max-price"
+              name="maxPrice"
               type="number"
               min="0"
+              aria-label={`${t(lang, "filter.price")} — ${t(lang, "filter.price.to")}`}
               placeholder={t(lang, "filter.price.to")}
               value={localFilters.maxPrice || ""}
               onChange={(e) =>
@@ -373,11 +411,16 @@ export default function FilterPanel({
 
       {/* Minimum Rating with liquid slider */}
       <div className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
+        <label
+          htmlFor="filter-min-rating"
+          className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3"
+        >
           {t(lang, "filter.minRating")}
         </label>
         <div className="flex items-center gap-3 sm:gap-4">
           <input
+            id="filter-min-rating"
+            name="minRating"
             type="range"
             min="0"
             max="10"
@@ -399,8 +442,7 @@ export default function FilterPanel({
 
       {/* Apply Button with liquid wine gradient */}
       <button
-        type="button"
-        onClick={applyFilters}
+        type="submit"
         className="w-full py-3.5 liquid-btn-wine rounded-2xl font-semibold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2"
       >
         <svg
@@ -418,7 +460,7 @@ export default function FilterPanel({
         </svg>
         {t(lang, "filter.apply")}
       </button>
-      </div>
+      </form>
     </div>
   );
 }

@@ -31,7 +31,7 @@ import {
   getUserIdString,
   canManageCard,
 } from "@/lib/wineCardUtils";
-import { t, tf } from "@/i18n/i18n";
+import { t, tfPlural } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
 
 export default function ClientCardViewPage() {
@@ -45,6 +45,11 @@ export default function ClientCardViewPage() {
   const [error, setError] = useState("");
   const [card, setCard] = useState<WineCard | null>(null);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [imgStage, setImgStage] = useState<"optimized" | "unoptimized" | "error">("optimized");
+
+  useEffect(() => {
+    setImgStage("optimized");
+  }, [card?.img, card?.image]);
   const showWineFields = isWineDrinkType(card?.type);
   const showBeerFields = isBeerDrinkType(card?.type);
   const showColorFields = hasDrinkColorOptions(card?.type);
@@ -237,19 +242,32 @@ export default function ClientCardViewPage() {
             {/* Top Left - Image */}
             <div className="lg:order-1 lg:col-span-5">
               <div className="glass-card rounded-2xl overflow-hidden shadow-lg relative">
-                <div className="aspect-[4/3] w-full bg-gray-100 dark:bg-dark-800">
-                  <Image
-                    src={
-                      card.img ||
-                      card.image ||
-                      "https://res.cloudinary.com/demo/image/upload/wines/default.jpg"
-                    }
-                    alt={card.name}
-                    width={1200}
-                    height={900}
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                    className="w-full h-full object-contain"
-                  />
+                <div className="aspect-[4/3] w-full bg-gray-100 dark:bg-dark-800 flex items-center justify-center">
+                  {imgStage === "error" ? (
+                    <span className="text-6xl text-rose-300 dark:text-rose-700" aria-hidden="true">
+                      🍷
+                    </span>
+                  ) : (
+                    <Image
+                      src={
+                        card.img ||
+                        card.image ||
+                        "https://res.cloudinary.com/demo/image/upload/wines/default.jpg"
+                      }
+                      alt={card.name}
+                      width={1200}
+                      height={900}
+                      priority
+                      sizes="(max-width: 1024px) 100vw, 40vw"
+                      unoptimized={imgStage === "unoptimized"}
+                      onError={() =>
+                        setImgStage((prev) =>
+                          prev === "optimized" ? "unoptimized" : "error",
+                        )
+                      }
+                      className="w-full h-full object-contain"
+                    />
+                  )}
                 </div>
                 {/* Favorite Button */}
                 <button
@@ -440,9 +458,7 @@ export default function ClientCardViewPage() {
                     <div className="text-sm text-gray-500 dark:text-gray-400">
                       <div>{t(lang, "common.outOfTen")}</div>
                       <div>
-                        {tf(lang, "common.ratingsCount", {
-                          count: displayRatingCount,
-                        })}
+                        {tfPlural(lang, "common.ratingsCount", displayRatingCount)}
                       </div>
                     </div>
                   </div>

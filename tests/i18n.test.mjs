@@ -41,6 +41,28 @@ test("t and tf translate and interpolate placeholders", () => {
   );
 });
 
+test("tfPlural picks singular and plural forms per locale", () => {
+  assert.equal(i18n.tfPlural("en", "cards.count", 1), "1 drink");
+  assert.equal(i18n.tfPlural("en", "cards.count", 0), "0 drinks");
+  assert.equal(i18n.tfPlural("en", "cards.count", 5), "5 drinks");
+
+  assert.equal(i18n.tfPlural("it", "cards.count", 1), "1 bevanda");
+  assert.equal(i18n.tfPlural("it", "cards.count", 4), "4 bevande");
+
+  assert.equal(i18n.tfPlural("uk", "cards.count", 1), "1 пропозиція");
+  assert.equal(i18n.tfPlural("uk", "cards.count", 2), "2 пропозиції");
+  assert.equal(i18n.tfPlural("uk", "cards.count", 5), "5 пропозицій");
+  assert.equal(i18n.tfPlural("uk", "cards.count", 21), "21 пропозиція");
+
+  assert.equal(i18n.tfPlural("en", "common.ratingsCount", 1), "(1 rating)");
+  assert.equal(i18n.tfPlural("en", "common.ratingsCount", 3), "(3 ratings)");
+  assert.equal(i18n.tfPlural("it", "common.ratingsCount", 1), "(1 valutazione)");
+  assert.equal(i18n.tfPlural("it", "common.ratingsCount", 3), "(3 valutazioni)");
+  assert.equal(i18n.tfPlural("uk", "common.ratingsCount", 1), "(1 оцінка)");
+  assert.equal(i18n.tfPlural("uk", "common.ratingsCount", 2), "(2 оцінки)");
+  assert.equal(i18n.tfPlural("uk", "common.ratingsCount", 5), "(5 оцінок)");
+});
+
 test("locale segment and path helpers resolve correctly", () => {
   assert.equal(i18n.getLangFromSegment("UK"), "uk");
   assert.equal(i18n.getLangFromSegment("it"), "it");
