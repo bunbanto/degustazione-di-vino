@@ -1,11 +1,11 @@
-import { getCountryFlagCode } from "@/utils/countryFlag";
 "use client";
 
-import { User, WineCard } from "@/types";
+import { getCountryFlagCode } from "@/utils/countryFlag";
+import { WineCard } from "@/types";
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { useUserStore } from "@/store/userStore";
 import AdminEditHistory from "./AdminEditHistory";
 import CommentsSection from "./CommentsSection";
 import {
@@ -53,30 +53,30 @@ function RatingListItem({
   const normalizedRating = normalizeRatingForStars(rating);
 
   return (
-    <div className="flex items-center justify-between py-2 border-b border-rose-100 dark:border-rose-900/30 last:border-0">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 liquid-glass rounded-full flex items-center justify-center">
+    <div className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-rose-100 dark:border-rose-900/30 last:border-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="w-8 h-8 shrink-0 liquid-glass rounded-full flex items-center justify-center">
           <span className="text-rose-600 dark:text-rose-400 font-medium text-sm">
-            {username.charAt(0).toUpperCase()}
+            {username.charAt(0).toUpperCase() || "?"}
           </span>
         </div>
-        <div>
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="min-w-0 flex items-center flex-wrap gap-1.5">
+          <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate max-w-[140px]">
             {username}
           </span>
           {isCurrentUser && (
-            <span className="ml-2 text-xs liquid-glass bg-green-100/50 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full">
+            <span className="text-xs liquid-glass bg-green-100/50 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full">
               {t(lang, "common.you")}
             </span>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5 sm:gap-1">
         {stars.map((star) => {
           const isFull = normalizedRating >= star;
           const isHalf = !isFull && normalizedRating >= star - 0.5;
           return (
-            <div key={star} className="relative w-4 h-4">
+            <div key={star} className="relative w-3 h-3 sm:w-4 sm:h-4">
               <svg
                 className="absolute top-0 left-0 w-full h-full text-gray-200 dark:text-gray-600"
                 viewBox="0 0 20 20"
@@ -129,28 +129,9 @@ export default function WineCardModal({
   const wineStyleBadgeStyle = getWineStyleBadgeStyle(
     card.sweetness || card.type,
   );
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-
-  // Get current user ID from localStorage
-  useEffect(() => {
-    const userStr = localStorage.getItem("user");
-    if (userStr) {
-      try {
-        const user = JSON.parse(userStr);
-        const userId =
-          user.id?.toString() ||
-          user._id?.toString() ||
-          (user.id ? user.id.toString() : null) ||
-          (user._id ? user._id.toString() : null) ||
-          btoa(user.email || "").slice(0, 24);
-        setCurrentUserId(userId);
-        setCurrentUser(user);
-      } catch (e) {
-        console.error("Error parsing user:", e);
-      }
-    }
-  }, []);
+  const currentUser = useUserStore((state) => state.currentUser);
+  const currentUserId =
+    currentUser?.id?.toString() || currentUser?._id?.toString() || null;
 
   // Check if current user can manage the card
   const canManageCurrentCard = canManageCard(card, currentUser);
@@ -163,16 +144,18 @@ export default function WineCardModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       {/* Close button with liquid glass */}
       <button
-        className="absolute top-4 right-4 liquid-glass rounded-full p-2 text-white/80 hover:text-white hover:bg-white/20 transition-all z-10"
+        type="button"
+        aria-label={t(lang, "card.closeImage")}
+        className="absolute top-3 right-3 sm:top-4 sm:right-4 liquid-glass rounded-full p-2 text-white/90 hover:text-white hover:bg-white/20 transition-all z-20"
         onClick={onClose}
       >
         <svg
-          className="w-8 h-8"
+          className="w-6 h-6 sm:w-8 sm:h-8"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
@@ -188,13 +171,13 @@ export default function WineCardModal({
 
       {/* Modal Content with liquid glass */}
       <div
-        className="liquid-glass-heavy w-[95vw] max-w-5xl max-h-[90vh] overflow-hidden flex flex-col md:flex-row shadow-2xl"
+        className="liquid-glass-heavy fluid-rounded-2xl sm:fluid-rounded-3xl w-[95vw] max-w-5xl max-h-[90vh] overflow-y-auto md:overflow-hidden flex flex-col md:flex-row shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Left Side - Image */}
-        <div className="md:w-1/2 bg-gray-100/50 dark:bg-dark-800/50 flex items-center justify-center min-h-[300px] md:min-h-[400px] relative overflow-hidden">
+        <div className="md:w-1/2 bg-gray-100/50 dark:bg-dark-800/50 flex items-center justify-center min-h-[220px] sm:min-h-[280px] md:min-h-[400px] shrink-0 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
-          <div className="aspect-[4/3] w-full h-full flex items-center justify-center p-4">
+          <div className="aspect-[4/3] w-full h-full flex items-center justify-center p-3 sm:p-4">
             <Image
               src={
                 card.img ||
@@ -211,10 +194,10 @@ export default function WineCardModal({
         </div>
 
         {/* Right Side - Info */}
-        <div className="md:w-1/2 p-6 md:p-8 overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
+        <div className="md:w-1/2 p-4 sm:p-6 md:p-8 md:overflow-y-auto md:max-h-[90vh]">
           {/* Header with liquid glass */}
           <div className="mb-4 liquid-glass rounded-2xl p-4">
-            <h2 className="text-2xl font-bold text-rose-900 dark:text-rose-300">
+            <h2 className="text-xl sm:text-2xl font-bold text-rose-900 dark:text-rose-300 break-words">
               {card.name}
             </h2>
             {card.winery && (
@@ -226,10 +209,10 @@ export default function WineCardModal({
 
           {/* Rating Summary with liquid glass */}
           <div className="liquid-glass rounded-2xl p-4 mb-4">
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-3">
                 <div
-                  className={`text-3xl font-bold ${getRatingColor(displayRating, "modal")}`}
+                  className={`text-2xl sm:text-3xl font-bold ${getRatingColor(displayRating, "modal")}`}
                 >
                   {displayRating.toFixed(1)}
                 </div>
@@ -245,7 +228,7 @@ export default function WineCardModal({
                   return (
                     <svg
                       key={star}
-                      className={`w-5 h-5 ${
+                      className={`w-4 h-4 sm:w-5 sm:h-5 ${
                         isFull || isHalf
                           ? "text-yellow-400"
                           : "text-gray-200 dark:text-gray-600"
@@ -339,7 +322,7 @@ export default function WineCardModal({
             </div>
 
             {(card.country || (showWineFields && card.region)) && (
-              <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                 {card.country && (
                   <span className="flex items-center gap-1.5 liquid-glass px-2.5 py-1 rounded-full">
                     {getCountryFlagCode(card.country, lang) && (

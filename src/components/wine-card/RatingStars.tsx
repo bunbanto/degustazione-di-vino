@@ -4,7 +4,7 @@ const STARS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 function StarIcon({ fillPercentage }: { fillPercentage: number }) {
   return (
-    <span className="relative block w-5 h-5" aria-hidden="true">
+    <span className="relative block w-4 h-4 sm:w-5 sm:h-5 shrink-0" aria-hidden="true">
       <svg
         className="absolute top-0 left-0 w-full h-full text-gray-300 dark:text-gray-600"
         fill="currentColor"

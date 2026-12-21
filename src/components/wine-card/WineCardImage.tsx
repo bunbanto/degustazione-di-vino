@@ -56,11 +56,11 @@ export function WineCardImage({
         </span>
       )}
 
-      <div className="absolute inset-0 bg-black/0 dark:bg-black/20 group-hover:bg-black/10 transition-colors flex items-center justify-center z-30">
+      <div className="pointer-events-none absolute inset-0 bg-black/0 dark:bg-black/20 group-hover:bg-black/10 transition-colors flex items-end justify-end p-3 z-30">
         <Link
           href={withLang(`/cards/${card._id}`, lang)}
           onClick={(event) => event.stopPropagation()}
-          className="text-white opacity-0 group-hover:opacity-100 transition-all duration-500 font-semibold liquid-glass px-5 py-2.5 rounded-full hover:scale-105 active:scale-95 cursor-pointer"
+          className="pointer-events-auto text-xs sm:text-sm text-rose-900 dark:text-white lg:text-white opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-all duration-300 font-semibold liquid-glass bg-white/80 dark:bg-dark-800/80 lg:bg-black/35 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full hover:scale-105 active:scale-95 cursor-pointer shadow-md"
         >
           {t(lang, "card.more")}
         </Link>

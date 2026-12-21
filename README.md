@@ -204,6 +204,7 @@ npx -y firebase-tools@latest deploy
 | `npm run build` | Production-збірка застосунку |
 | `npm run start` | Запуск зібраного production-сервера |
 | `npm run lint` | Перевірка коду ESLint у директорії `src` |
+| `npm test` | Запуск unit- та інтеграційних тестів (`node --test`) |
 
 ---
 

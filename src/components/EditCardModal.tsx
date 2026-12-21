@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import { useState, useEffect } from "react";
 import CountrySelect from "@/components/CountrySelect";
+import DrinkImageUploader from "@/components/DrinkImageUploader";
 import { usePathname } from "next/navigation";
 import { cardsAPI, getApiErrorMessage } from "@/services/api";
 import { WineCard } from "@/types";
@@ -23,7 +23,6 @@ import {
 } from "@/constants/wine";
 import { t, tf } from "@/i18n/i18n";
 import { getLangFromPath } from "@/i18n/routeUtils";
-import { removeImageBackground } from "@/utils/removeImageBackground";
 
 interface EditCardModalProps {
   card: WineCard;
@@ -44,13 +43,7 @@ export default function EditCardModal({
   const lang = getLangFromPath(pathname);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [imagePreview, setImagePreview] = useState<string | undefined>(
-    undefined,
-  );
-  const [uploadError, setUploadError] = useState<string>("");
   const [processingImage, setProcessingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const dropZoneRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -112,106 +105,10 @@ export default function EditCardModal({
         volume: card.volume === undefined ? "" : Number(card.volume),
       });
 
-      setImagePreview(card.img || card.image || undefined);
       setImageFile(null);
       setRemoveImageFlag(false);
     }
   }, [card, isOpen]);
-
-  const validateFile = useCallback(
-    (file: File): boolean => {
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-      const maxSize = 5 * 1024 * 1024; // 5MB
-
-      if (!allowedTypes.includes(file.type)) {
-        setUploadError(t(lang, "form.image.allowed"));
-        return false;
-      }
-
-      if (file.size > maxSize) {
-        setUploadError(t(lang, "form.image.maxSize"));
-        return false;
-      }
-
-      setUploadError("");
-      return true;
-    },
-    [lang],
-  );
-
-  const handleFile = useCallback(
-    async (file: File) => {
-      if (validateFile(file)) {
-        setProcessingImage(true);
-        setRemoveImageFlag(false);
-        setUploadError("");
-        let processedFile = file;
-        try {
-          processedFile = await removeImageBackground(file);
-        } catch (error) {
-          console.error("Background removal failed:", error);
-          setUploadError(t(lang, "form.image.processingFailed"));
-        }
-        setImageFile(processedFile);
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagePreview(reader.result as string);
-          setProcessingImage(false);
-        };
-        reader.onerror = () => setProcessingImage(false);
-        reader.readAsDataURL(processedFile);
-      }
-    },
-    [validateFile, lang],
-  );
-
-  // Drag & Drop handlers
-  useEffect(() => {
-    const dropZone = dropZoneRef.current;
-    if (!dropZone) return;
-
-    const handleDragOver = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.add(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-    };
-
-    const handleDragLeave = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.remove(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-    };
-
-    const handleDrop = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.remove(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-
-      const files = e.dataTransfer?.files;
-      if (files && files.length > 0) {
-        handleFile(files[0]);
-      }
-    };
-
-    dropZone.addEventListener("dragover", handleDragOver);
-    dropZone.addEventListener("dragleave", handleDragLeave);
-    dropZone.addEventListener("drop", handleDrop);
-
-    return () => {
-      dropZone.removeEventListener("dragover", handleDragOver);
-      dropZone.removeEventListener("dragleave", handleDragLeave);
-      dropZone.removeEventListener("drop", handleDrop);
-    };
-  }, [handleFile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,27 +191,11 @@ export default function EditCardModal({
     setFormData({ ...formData, [field]: value });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      void handleFile(file);
-    }
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(undefined);
-    setRemoveImageFlag(true);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -322,12 +203,14 @@ export default function EditCardModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b dark:border-dark-700">
-          <h2 className="text-2xl font-serif font-bold text-rose-900 dark:text-rose-300">
+        <div className="flex items-center justify-between p-4 sm:p-6 border-b dark:border-dark-700">
+          <h2 className="text-xl sm:text-2xl font-serif font-bold text-rose-900 dark:text-rose-300">
             {t(lang, "card.editWine")}
           </h2>
           <button
-            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            type="button"
+            aria-label={t(lang, "card.closeImage")}
+            className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors p-1"
             onClick={onClose}
           >
             <svg
@@ -347,7 +230,7 @@ export default function EditCardModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="overflow-y-auto p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           {error && (
             <div className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400 p-4 rounded-lg mb-6">
               {error}
@@ -544,7 +427,7 @@ export default function EditCardModal({
             </div>
 
             {/* Year, Alcohol, Volume and Price Row */}
-            <div className="grid md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   {t(lang, "form.year")}
@@ -639,81 +522,17 @@ export default function EditCardModal({
             </div>
 
             {/* Image Upload */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                {t(lang, "form.image")}
-              </label>
-              {!imagePreview ? (
-                <div
-                  ref={dropZoneRef}
-                  className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-rose-400 dark:hover:border-rose-500 transition-colors cursor-pointer"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                  />
-                  <div className="text-gray-500 dark:text-gray-400">
-                    <svg
-                      className="w-12 h-12 mx-auto mb-2 text-gray-400 dark:text-gray-500"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                      />
-                    </svg>
-                    <p className="text-sm">{t(lang, "form.image.help")}</p>
-                    <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                      {t(lang, "form.image.limit")}
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative">
-                  <Image
-                    src={imagePreview}
-                    alt="Preview"
-                    width={192}
-                    height={192}
-                    unoptimized
-                    className="w-48 object-cover rounded-lg"
-                  />
-                  <button
-                    type="button"
-                    onClick={removeImage}
-                    className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
-                  >
-                    <svg
-                      className="w-5 h-5"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              )}
-              {uploadError && (
-                <p className="text-red-500 text-sm mt-2">{uploadError}</p>
-              )}
-              {processingImage && (
-                <p className="text-sm text-rose-600 mt-2">{t(lang, "form.image.processing")}</p>
-              )}
-            </div>
+            <DrinkImageUploader
+              key={card._id}
+              lang={lang}
+              initialImageUrl={card.img || card.image || undefined}
+              previewVariant="compact"
+              onImageChange={({ file, removeExisting }) => {
+                setImageFile(file);
+                setRemoveImageFlag(removeExisting);
+              }}
+              onProcessingChange={setProcessingImage}
+            />
 
             {/* Description */}
             <div>
@@ -730,7 +549,7 @@ export default function EditCardModal({
             </div>
 
             {/* Buttons */}
-            <div className="flex gap-4">
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <button
                 type="submit"
                 disabled={saving || processingImage}

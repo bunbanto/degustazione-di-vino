@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import EditCardModal from "@/components/EditCardModal";
 import { ImagePreviewModal } from "@/components/wine-card/ImagePreviewModal";
@@ -117,9 +118,14 @@ export default function WineCardComponent({
           onToggleFavorite={handleToggleFavorite}
         />
 
-        <div className="p-5">
-          <h3 className="text-xl font-bold text-rose-900 dark:text-rose-300 mb-1 line-clamp-1">
-            {card.name}
+        <div className="p-4 sm:p-5">
+          <h3 className="text-lg sm:text-xl font-bold text-rose-900 dark:text-rose-300 mb-1 line-clamp-1">
+            <Link
+              href={withLang(`/cards/${card._id}`, lang)}
+              className="hover:underline"
+            >
+              {card.name}
+            </Link>
           </h3>
 
           {card.winery && (

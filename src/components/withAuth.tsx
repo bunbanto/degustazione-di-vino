@@ -6,6 +6,7 @@ import { useUserStore } from "@/store/userStore";
 import { withLang, getLangFromPath } from "@/i18n/routeUtils";
 import { authAPI } from "@/services/api";
 import { getUserRole } from "@/lib/wineCardUtils";
+import { t } from "@/i18n/i18n";
 
 /**
  * HOC для захисту компонентів, що вимагають авторизації.
@@ -71,7 +72,7 @@ export function withAuth<P extends object>(WrappedComponent: ComponentType<P>) {
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-rose-600 mx-auto mb-4" />
             <p className="text-rose-600 dark:text-rose-400">
-              Перевірка авторизації...
+              {t(lang, "auth.checking")}
             </p>
           </div>
         </div>

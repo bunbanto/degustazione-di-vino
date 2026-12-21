@@ -346,11 +346,11 @@ function ClientFavoritesPage() {
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="pt-20 pb-12 px-4">
+      <main className="pt-8 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
           {/* Favorites Header */}
-          <div className="liquid-glass rounded-2xl p-6 mb-6 text-center">
-            <h1 className="text-3xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
+          <div className="liquid-glass rounded-2xl p-5 sm:p-6 mb-6 text-center">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
               {t(lang, "favorites.page.title")}
             </h1>
             <p className="text-rose-700 dark:text-rose-400 text-sm">
@@ -365,7 +365,7 @@ function ClientFavoritesPage() {
             </aside>
 
             {/* Content */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {error && (
                 <div
                   className={`p-4 rounded-lg mb-6 ${
@@ -405,8 +405,8 @@ function ClientFavoritesPage() {
               ) : (
                 <>
                   {/* Sort Controls */}
-                  <div className="liquid-glass rounded-xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
+                  <div className="liquid-glass rounded-xl p-3 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="text-rose-700 dark:text-rose-400 text-sm font-medium">
                         {t(lang, "cards.sort")}
                       </span>

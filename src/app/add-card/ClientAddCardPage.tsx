@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import Image from "next/image";
+import { useState } from "react";
 import CountrySelect from "@/components/CountrySelect";
+import DrinkImageUploader from "@/components/DrinkImageUploader";
 import { usePathname, useRouter } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { cardsAPI, getApiErrorMessage } from "@/services/api";
-import { WineCard } from "@/types";
 import { withAuth } from "@/components/withAuth";
 import {
   WINE_SWEETNESS,
@@ -22,7 +21,6 @@ import {
 } from "@/constants/wine";
 import { t } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
-import { removeImageBackground } from "@/utils/removeImageBackground";
 
 function ClientAddCardPage() {
   const router = useRouter();
@@ -30,11 +28,7 @@ function ClientAddCardPage() {
   const lang = getLangFromPath(pathname);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [uploadError, setUploadError] = useState<string>("");
   const [processingImage, setProcessingImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const dropZoneRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState<{
     name: string;
@@ -81,100 +75,6 @@ function ClientAddCardPage() {
     if (type === "other") return formData.alcohol;
     return 40;
   };
-
-  const validateFile = useCallback(
-    (file: File): boolean => {
-      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-      const maxSize = 5 * 1024 * 1024; // 5MB
-
-      if (!allowedTypes.includes(file.type)) {
-        setUploadError(t(lang, "form.image.allowed"));
-        return false;
-      }
-
-      if (file.size > maxSize) {
-        setUploadError(t(lang, "form.image.maxSize"));
-        return false;
-      }
-
-      setUploadError("");
-      return true;
-    },
-    [lang],
-  );
-
-  const handleFile = useCallback(
-    async (file: File) => {
-      if (validateFile(file)) {
-        setProcessingImage(true);
-        setUploadError("");
-        let processedFile = file;
-        try {
-          processedFile = await removeImageBackground(file);
-        } catch (error) {
-          console.error("Background removal failed:", error);
-          setUploadError(t(lang, "form.image.processingFailed"));
-        }
-        setImageFile(processedFile);
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          setImagePreview(reader.result as string);
-          setProcessingImage(false);
-        };
-        reader.onerror = () => setProcessingImage(false);
-        reader.readAsDataURL(processedFile);
-      }
-    },
-    [validateFile, lang],
-  );
-
-  // Drag & Drop handlers
-  useEffect(() => {
-    const dropZone = dropZoneRef.current;
-    if (!dropZone) return;
-
-    const handleDragOver = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.add(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-    };
-
-    const handleDragLeave = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.remove(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-    };
-
-    const handleDrop = (e: DragEvent) => {
-      e.preventDefault();
-      dropZone.classList.remove(
-        "border-rose-400",
-        "bg-rose-50",
-        "dark:bg-rose-900/20",
-      );
-
-      const files = e.dataTransfer?.files;
-      if (files && files.length > 0) {
-        handleFile(files[0]);
-      }
-    };
-
-    dropZone.addEventListener("dragover", handleDragOver);
-    dropZone.addEventListener("dragleave", handleDragLeave);
-    dropZone.addEventListener("drop", handleDrop);
-
-    return () => {
-      dropZone.removeEventListener("dragover", handleDragOver);
-      dropZone.removeEventListener("dragleave", handleDragLeave);
-      dropZone.removeEventListener("drop", handleDrop);
-    };
-  }, [handleFile]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -242,39 +142,24 @@ function ClientAddCardPage() {
     setFormData({ ...formData, [field]: value });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      void handleFile(file);
-    }
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
   return (
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="pt-24 pb-12 px-4">
+      <main className="pt-8 pb-12 px-4">
         <div className="max-w-3xl mx-auto">
           {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
+          <div className="text-center mb-6 sm:mb-8">
+            <h1 className="text-2xl sm:text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
               {t(lang, "addcard.page.title")}
             </h1>
-            <p className="text-rose-700 dark:text-rose-400">
+            <p className="text-sm sm:text-base text-rose-700 dark:text-rose-400">
               {t(lang, "addcard.subtitle")}
             </p>
           </div>
 
           {/* Form Card */}
-          <div className="glass-card rounded-2xl p-8 shadow-xl">
+          <div className="glass-card rounded-2xl p-4 sm:p-8 shadow-xl">
             {error && (
               <div className="bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-400 p-4 rounded-lg mb-6">
                 {error}
@@ -471,7 +356,7 @@ function ClientAddCardPage() {
               </div>
 
               {/* Year, Alcohol, Volume and Price Row */}
-              <div className="grid md:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                     {t(lang, "form.year")}
@@ -549,81 +434,12 @@ function ClientAddCardPage() {
               </div>
 
               {/* Image Upload */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                  {t(lang, "form.image")}
-                </label>
-                {!imagePreview ? (
-                  <div
-                    ref={dropZoneRef}
-                    className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-6 text-center hover:border-rose-400 dark:hover:border-rose-500 transition-colors cursor-pointer"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileChange}
-                      accept="image/jpeg,image/png,image/webp"
-                      className="hidden"
-                    />
-                    <div className="text-gray-500 dark:text-gray-400">
-                      <svg
-                        className="w-12 h-12 mx-auto mb-2 text-gray-400 dark:text-gray-500"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                      </svg>
-                      <p className="text-sm">{t(lang, "form.image.help")}</p>
-                      <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
-                        {t(lang, "form.image.limit")}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="relative">
-                    <Image
-                      src={imagePreview}
-                      alt="Preview"
-                      width={800}
-                      height={384}
-                      unoptimized
-                      className="w-full h-48 object-cover rounded-lg"
-                    />
-                    <button
-                      type="button"
-                      onClick={removeImage}
-                      className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
-                    >
-                      <svg
-                        className="w-5 h-5"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                )}
-                {uploadError && (
-                  <p className="text-red-500 text-sm mt-2">{uploadError}</p>
-                )}
-                {processingImage && (
-                  <p className="text-sm text-rose-600 mt-2">{t(lang, "form.image.processing")}</p>
-                )}
-              </div>
+              <DrinkImageUploader
+                lang={lang}
+                previewVariant="wide"
+                onImageChange={({ file }) => setImageFile(file)}
+                onProcessingChange={setProcessingImage}
+              />
 
               {/* Description */}
               <div>

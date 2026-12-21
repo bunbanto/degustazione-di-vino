@@ -28,7 +28,7 @@ export function WineCardRating({
 }: WineCardRatingProps) {
   return (
     <div className="mb-5">
-      <div className="flex items-center justify-between mb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-3">
           <div
             className={`text-3xl font-bold ${getRatingColor(

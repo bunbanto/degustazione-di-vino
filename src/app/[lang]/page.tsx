@@ -41,23 +41,23 @@ export default async function Home({
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-rose-200/15 rounded-full blur-3xl animate-pulse" />
       </div>
 
-      <section className="relative aspect-[2752/1536] min-h-[70vh] flex items-center justify-center overflow-hidden !bg-amber-50">
-        <div className="absolute inset-0 bg-[url('/wine-hero.jpeg')] bg-contain bg-center bg-no-repeat" />
-        <div className="absolute inset-0 bg-gradient-to-b from-amber-50/25 via-amber-50/10 to-amber-50/65 z-0" />
+      <section className="relative min-h-[68vh] sm:min-h-[70vh] lg:aspect-[2752/1536] flex items-center justify-center overflow-hidden !bg-amber-50 py-14 sm:py-16">
+        <div className="absolute inset-0 bg-[url('/wine-hero.jpeg')] bg-cover lg:bg-contain bg-center bg-no-repeat" />
+        <div className="absolute inset-0 bg-gradient-to-b from-amber-50/35 via-amber-50/20 to-amber-50/75 z-0" />
 
         <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-serif font-bold text-rose-900 drop-shadow-lg mb-6 animate-float">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-serif font-bold text-rose-900 drop-shadow-lg mb-4 sm:mb-6 animate-float break-words">
             {t(lang, "home.hero.title")}
           </h1>
 
-          <p className="text-xl md:text-2xl text-rose-800 mb-10 italic font-serif liquid-glass inline-block px-6 py-2 rounded-full bg-white/30">
+          <p className="text-base sm:text-xl md:text-2xl text-rose-800 mb-8 sm:mb-10 italic font-serif liquid-glass inline-block px-4 sm:px-6 py-2 rounded-2xl sm:rounded-full bg-white/40 max-w-full">
             {t(lang, "home.hero.subtitle")}
           </p>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
             <Link
               href={`/${lang}/cards`}
-              className="px-8 py-4 liquid-btn-wine rounded-2xl text-lg font-semibold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2"
+              className="px-6 sm:px-8 py-3.5 sm:py-4 liquid-btn-wine rounded-2xl text-base sm:text-lg font-semibold shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2"
             >
               <svg
                 className="w-5 h-5"
@@ -77,7 +77,7 @@ export default async function Home({
 
             <Link
               href={`/${lang}/login`}
-              className="px-8 py-4 liquid-glass rounded-2xl text-lg font-semibold border-2 border-rose-300 hover:bg-rose-100/50 transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+              className="px-6 sm:px-8 py-3.5 sm:py-4 liquid-glass rounded-2xl text-base sm:text-lg font-semibold border-2 border-rose-300 hover:bg-rose-100/50 transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
             >
               <svg
                 className="w-5 h-5"
@@ -98,13 +98,13 @@ export default async function Home({
         </div>
       </section>
 
-      <section className="py-20 px-4 !bg-white/30">
+      <section className="py-12 sm:py-20 px-4 !bg-white/30">
         <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl font-serif text-center text-rose-900 mb-12 liquid-glass bg-white/30 w-fit px-8 py-3 rounded-2xl mx-auto">
+          <h2 className="text-2xl sm:text-4xl font-serif text-center text-rose-900 mb-8 sm:mb-12 liquid-glass bg-white/30 w-fit max-w-full px-6 sm:px-8 py-3 rounded-2xl mx-auto">
             {t(lang, "home.features.title")}
           </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="liquid-glass-heavy fluid-rounded-2xl p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+            <div className="liquid-glass-heavy fluid-rounded-2xl p-6 sm:p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2">
               <div className="liquid-glass rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 animate-float">
                 <span className="text-4xl">🍷</span>
               </div>
@@ -115,7 +115,7 @@ export default async function Home({
             </div>
 
             <div
-              className="liquid-glass-heavy fluid-rounded-2xl p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2"
+              className="liquid-glass-heavy fluid-rounded-2xl p-6 sm:p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2"
               style={{ animationDelay: "0.5s" }}
             >
               <div
@@ -131,7 +131,7 @@ export default async function Home({
             </div>
 
             <div
-              className="liquid-glass-heavy fluid-rounded-2xl p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2"
+              className="liquid-glass-heavy fluid-rounded-2xl p-6 sm:p-8 text-center hover:transform hover:scale-105 transition-all duration-500 hover:-translate-y-2"
               style={{ animationDelay: "1s" }}
             >
               <div
@@ -149,18 +149,18 @@ export default async function Home({
         </div>
       </section>
 
-      <section className="py-16 px-4 !bg-gradient-to-r from-rose-900/10 to-amber-900/10">
+      <section className="py-12 sm:py-16 px-4 !bg-gradient-to-r from-rose-900/10 to-amber-900/10">
         <div className="max-w-4xl mx-auto text-center">
-          <div className="liquid-glass-heavy fluid-rounded-3xl p-10">
-            <h2 className="text-3xl font-serif font-bold text-rose-900 mb-4">
+          <div className="liquid-glass-heavy fluid-rounded-2xl sm:fluid-rounded-3xl p-6 sm:p-10">
+            <h2 className="text-2xl sm:text-3xl font-serif font-bold text-rose-900 mb-4">
               {t(lang, "home.cta.title")}
             </h2>
-            <p className="text-rose-700 mb-8 text-lg">
+            <p className="text-rose-700 mb-6 sm:mb-8 text-base sm:text-lg">
               {t(lang, "home.cta.body")}
             </p>
             <Link
               href={`/${lang}/login`}
-              className="inline-block px-8 py-4 liquid-btn-wine rounded-2xl text-lg font-semibold hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
+              className="inline-block px-6 sm:px-8 py-3.5 sm:py-4 liquid-btn-wine rounded-2xl text-base sm:text-lg font-semibold hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
             >
               {t(lang, "home.cta.button")}
             </Link>

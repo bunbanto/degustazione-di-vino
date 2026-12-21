@@ -426,8 +426,8 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
       <main className="pt-8 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
           {/* Catalog Header */}
-          <div className="liquid-glass rounded-2xl p-6 mb-6 text-center">
-            <h1 className="text-3xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
+          <div className="liquid-glass rounded-2xl p-4 sm:p-6 mb-6 text-center">
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
               {t(lang, "cards.page.title")}
             </h1>
             <p className="text-rose-700 dark:text-rose-400 text-sm">
@@ -445,7 +445,7 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
             </aside>
 
             {/* Cards Grid */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               {error && (
                 <div
                   className={`p-4 rounded-2xl mb-6 liquid-glass ${
@@ -477,8 +477,8 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
               ) : (
                 <>
                   {/* Sort Controls */}
-                  <div className="liquid-glass rounded-xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
+                  <div className="liquid-glass rounded-xl p-3 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0">
                       <span className="text-rose-700 dark:text-rose-400 text-sm font-medium">
                         {t(lang, "cards.sort")}
                       </span>
@@ -536,7 +536,7 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
                       type="button"
                       onClick={handleRandomWine}
                       disabled={!cards.length || isRandomLoading}
-                      className="liquid-glass px-4 py-2 rounded-xl text-sm font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="liquid-glass px-4 py-2 rounded-xl text-sm font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto"
                       title={
                         isRandomLoading
                           ? t(lang, "cards.random.loading")

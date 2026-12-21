@@ -48,7 +48,7 @@ function getInitialTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
+  const isHomePage = /^\/(uk|en|it)?\/?$/.test(pathname || "/");
 
   // Get user preference from localStorage
   const userPreference = getUserThemePreference();

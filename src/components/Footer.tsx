@@ -25,7 +25,7 @@ export default function Footer() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6">
             <Link
               href={withLang("/cards", lang)}
               className="text-rose-300 hover:text-white transition-colors liquid-glass px-3 py-1.5 rounded-full text-sm"
@@ -42,8 +42,8 @@ export default function Footer() {
         </div>
 
         <div className="border-t !border-rose-800/50 pt-6 text-center">
-          <div className="liquid-glass inline-block px-4 py-2 rounded-full">
-            <p className="font-serif italic !text-rose-300">
+          <div className="liquid-glass inline-block px-4 py-2 rounded-2xl sm:rounded-full max-w-full">
+            <p className="font-serif italic !text-rose-300 text-sm sm:text-base">
               © {currentYear} Degustazione di Vino. {t(lang, "footer.copy")}
             </p>
           </div>

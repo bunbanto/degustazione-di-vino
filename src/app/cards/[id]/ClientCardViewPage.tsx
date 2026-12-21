@@ -221,10 +221,10 @@ export default function ClientCardViewPage() {
     <div className="min-h-screen">
       <Navbar />
 
-      <main className="pt-24 pb-12 px-4">
+      <main className="pt-6 sm:pt-8 pb-12 px-4">
         <div className="max-w-6xl mx-auto">
           {/* Back Link */}
-          <div className="mb-6">
+          <div className="mb-4 sm:mb-6">
             <button
               onClick={() => router.back()}
               className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 underline text-sm"
@@ -255,7 +255,7 @@ export default function ClientCardViewPage() {
                 <button
                   onClick={handleToggleFavorite}
                   disabled={isFavoriteLoading}
-                  className={`absolute top-4 right-4 bg-white/90 dark:bg-dark-700/90 backdrop-blur p-3 rounded-full transition-all duration-300 shadow-lg hover:bg-rose-50 dark:hover:bg-dark-600 ${
+                  className={`absolute top-3 right-3 sm:top-4 sm:right-4 bg-white/90 dark:bg-dark-700/90 backdrop-blur p-2.5 sm:p-3 rounded-full transition-all duration-300 shadow-lg hover:bg-rose-50 dark:hover:bg-dark-600 ${
                     isFavoriteLoading ? "opacity-50 cursor-wait" : ""
                   }`}
                   title={
@@ -294,18 +294,18 @@ export default function ClientCardViewPage() {
             <div className="lg:order-2 lg:col-span-7 space-y-6">
               {/* Header */}
               <div>
-                <h1 className="text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-2 break-words">
                   {card.name}
                 </h1>
                 {card.winery && (
-                  <p className="text-xl text-rose-600 dark:text-rose-400 font-medium">
+                  <p className="text-lg sm:text-xl text-rose-600 dark:text-rose-400 font-medium">
                     {card.winery}
                   </p>
                 )}
               </div>
 
               {/* Wine Details */}
-              <div className="glass-card rounded-2xl p-6 shadow-lg">
+              <div className="glass-card rounded-2xl p-4 sm:p-6 shadow-lg">
                 <h2 className="text-xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-4">
                   {t(lang, "card.details")}
                 </h2>
@@ -340,7 +340,7 @@ export default function ClientCardViewPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
                   {(card.year || card.anno) && (
                     <div className="bg-gray-50 dark:bg-dark-700 p-3 rounded-lg text-center">
                       <div className="text-gray-500 dark:text-gray-400 text-xs">
@@ -429,11 +429,11 @@ export default function ClientCardViewPage() {
 
             {/* Bottom Left - Rating Summary & User Ratings */}
             <div className="lg:order-3 lg:col-span-5">
-              <div className="bg-amber-50 dark:bg-dark-800 rounded-2xl p-6 shadow-lg">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-amber-50 dark:bg-dark-800 rounded-2xl p-4 sm:p-6 shadow-lg">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`text-4xl font-bold ${getRatingColor(displayRating, "details")}`}
+                      className={`text-3xl sm:text-4xl font-bold ${getRatingColor(displayRating, "details")}`}
                     >
                       {displayRating.toFixed(1)}
                     </div>
@@ -454,7 +454,7 @@ export default function ClientCardViewPage() {
                       return (
                         <svg
                           key={star}
-                          className={`w-5 h-5 ${
+                          className={`w-4 h-4 sm:w-5 sm:h-5 ${
                             isFull || isHalf
                               ? "text-yellow-400"
                               : "text-gray-200 dark:text-gray-600"
@@ -490,9 +490,9 @@ export default function ClientCardViewPage() {
                         return (
                           <div
                             key={idx}
-                            className="flex items-center justify-between py-2 border-b border-amber-100 dark:border-dark-700 last:border-0"
+                            className="flex flex-wrap items-center justify-between gap-2 py-2 border-b border-amber-100 dark:border-dark-700 last:border-0"
                           >
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 min-w-0">
                               <div className="w-7 h-7 bg-rose-100 dark:bg-rose-900/50 rounded-full flex items-center justify-center">
                                 <span className="text-rose-600 dark:text-rose-400 font-medium text-xs">
                                   {displayUsername.charAt(0).toUpperCase() ||
@@ -515,7 +515,7 @@ export default function ClientCardViewPage() {
                                   !isFull && normalizedRating >= star - 0.5;
 
                                 return (
-                                  <div key={star} className="relative w-3.5 h-3.5">
+                                  <div key={star} className="relative w-3 h-3 sm:w-3.5 sm:h-3.5">
                                     <svg
                                       className="absolute top-0 left-0 w-full h-full text-gray-200 dark:text-gray-600"
                                       viewBox="0 0 20 20"
@@ -571,7 +571,7 @@ export default function ClientCardViewPage() {
               <AdminEditHistory edits={card.adminEdits} lang={lang} />
 
               {/* Action Buttons */}
-              <div className="flex gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 {/* Favorite Button */}
                 <button
                   onClick={handleToggleFavorite}

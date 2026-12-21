@@ -198,8 +198,8 @@ export default function CommentsSection({
   };
 
   return (
-    <div className="bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm rounded-2xl p-6 shadow-lg">
-      <h2 className="text-2xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-6">
+    <div className="bg-white/60 dark:bg-dark-800/60 backdrop-blur-sm rounded-2xl p-4 sm:p-6 shadow-lg">
+      <h2 className="text-xl sm:text-2xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-6">
         {tf(lang, "comments.title", { count: totalComments })}
       </h2>
 
@@ -213,11 +213,11 @@ export default function CommentsSection({
       {/* Add comment form */}
       {isAuthenticated ? (
         <form onSubmit={handleSubmit} className="mb-8">
-          <div className="flex gap-4">
-            <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-rose-400 to-amber-400 rounded-full flex items-center justify-center text-white font-bold">
+          <div className="flex gap-3 sm:gap-4">
+            <div className="hidden sm:flex flex-shrink-0 w-10 h-10 bg-gradient-to-br from-rose-400 to-amber-400 rounded-full items-center justify-center text-white font-bold">
               {getUserInitial(t(lang, "common.you"))}
             </div>
-            <div className="flex-1">
+            <div className="flex-1 min-w-0">
               <textarea
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
@@ -282,25 +282,25 @@ export default function CommentsSection({
           {comments.map((comment) => (
             <div
               key={comment._id}
-              className={`flex gap-4 p-4 bg-white/50 dark:bg-dark-700/50 rounded-xl ${
+              className={`flex gap-3 sm:gap-4 p-3 sm:p-4 bg-white/50 dark:bg-dark-700/50 rounded-xl ${
                 isTempComment(comment._id) ? "opacity-60 animate-pulse" : ""
               }`}
             >
-              <div className="flex-shrink-0 w-10 h-10 bg-gradient-to-br from-rose-300 to-amber-300 rounded-full flex items-center justify-center text-white font-bold">
+              <div className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-rose-300 to-amber-300 rounded-full flex items-center justify-center text-white font-bold">
                 {getUserInitial(comment.username)}
               </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-semibold text-gray-800 dark:text-gray-200">
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-1">
+                  <span className="font-semibold text-gray-800 dark:text-gray-200 break-words">
                     {comment.username || t(lang, "common.anonymous")}
                   </span>
-                  <span className="text-sm text-gray-400">
+                  <span className="text-xs sm:text-sm text-gray-400">
                     {isTempComment(comment._id)
                       ? t(lang, "comments.sending")
                       : formatDate(comment.createdAt)}
                   </span>
                 </div>
-                <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">
                   {comment.text}
                 </p>
                 {currentUserId &&
@@ -321,7 +321,7 @@ export default function CommentsSection({
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex justify-center gap-2 mt-6">
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-6">
           <button
             onClick={() => fetchComments(page - 1)}
             disabled={page === 1 || loading}

@@ -32,9 +32,7 @@ export default function ClientLoginPage() {
   const handleGoogleLogin = async () => {
     setError("");
     if (!isFirebaseConfigured) {
-      setError(
-        "Firebase не налаштовано для фронтенду. Додайте NEXT_PUBLIC_FIREBASE_* у .env.local.",
-      );
+      setError(t(lang, "auth.firebaseNotConfigured"));
       return;
     }
 
@@ -64,7 +62,7 @@ export default function ClientLoginPage() {
       useUserStore.getState().setCurrentUser(userData);
       router.push(withLang("/cards", lang));
     } catch (err) {
-      setError(getApiErrorMessage(err, "Не вдалося увійти через Google"));
+      setError(getApiErrorMessage(err, t(lang, "auth.googleError")));
     } finally {
       setGoogleLoading(false);
     }
@@ -134,10 +132,10 @@ export default function ClientLoginPage() {
 
       <div className="max-w-md w-full relative z-10">
         {/* Logo/Title with glass effect */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 sm:mb-8">
           <Link
             href={withLang("/", lang)}
-            className="text-4xl font-serif font-bold text-rose-800 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors inline-block liquid-glass px-6 py-3 rounded-2xl"
+            className="text-2xl sm:text-4xl font-serif font-bold text-rose-800 dark:text-rose-400 hover:text-rose-700 dark:hover:text-rose-300 transition-colors inline-block liquid-glass px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl"
           >
             🍷 Degustazione
           </Link>
@@ -149,7 +147,7 @@ export default function ClientLoginPage() {
         </div>
 
         {/* Form Card with heavy liquid glass */}
-        <div className="liquid-glass-heavy fluid-rounded-3xl p-8 shadow-2xl">
+        <div className="liquid-glass-heavy fluid-rounded-2xl sm:fluid-rounded-3xl p-5 sm:p-8 shadow-2xl">
           {error && (
             <div
               className={`mb-6 p-4 rounded-2xl text-sm backdrop-blur-md ${
@@ -251,7 +249,7 @@ export default function ClientLoginPage() {
             <>
               <div className="my-5 flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
                 <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/20" />
-                <span>або</span>
+                <span>{t(lang, "common.or")}</span>
                 <span className="h-px flex-1 bg-gray-300/70 dark:bg-white/20" />
               </div>
               <button

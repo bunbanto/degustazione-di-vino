@@ -121,14 +121,14 @@ export default function Navbar() {
   };
 
   const languageSwitcher = (
-    <div className="flex items-center gap-1 liquid-glass rounded-2xl p-1">
+    <div className="flex items-center gap-1 liquid-glass rounded-2xl p-1 shrink-0">
       {SUPPORTED_LANGS.map((item) => (
         <Link
           key={item}
           href={getLanguageHref(item)}
           hrefLang={item}
           aria-current={item === lang ? "true" : undefined}
-          className={`min-w-9 rounded-xl px-2.5 py-1.5 text-center text-xs font-semibold uppercase transition-all duration-300 ${
+          className={`min-w-7 xl:min-w-9 rounded-xl px-2 xl:px-2.5 py-1.5 text-center text-xs font-semibold uppercase transition-all duration-300 ${
             item === lang
               ? "bg-rose-600 text-white shadow-sm dark:bg-rose-500"
               : "text-gray-600 hover:bg-rose-100/60 dark:text-gray-300 dark:hover:bg-rose-900/30"
@@ -144,32 +144,35 @@ export default function Navbar() {
   // Loading state with liquid glass effect
   if (isCheckingAuth && !currentUser) {
     return (
-      <nav className="fixed top-0 left-0 right-0 z-50 liquid-glass-safe h-16">
-        <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-center">
-          <div className="liquid-glass rounded-full p-2">
-            <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-rose-600"></div>
+      <>
+        <nav className="fixed top-0 left-0 right-0 z-50 liquid-glass-safe h-16">
+          <div className="max-w-7xl mx-auto px-4 h-full flex items-center justify-center">
+            <div className="liquid-glass rounded-full p-2">
+              <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-rose-600"></div>
+            </div>
           </div>
-        </div>
-      </nav>
+        </nav>
+        <div className="h-16" />
+      </>
     );
   }
 
   return (
     <>
       <nav className="fixed top-0 left-0 right-0 z-50 liquid-glass-safe">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4">
+          <div className="flex justify-between items-center h-16 gap-2">
             <Link
               href={withLang("/", lang)}
-              className="text-2xl font-serif font-bold text-rose-800 dark:text-rose-300 hover:text-rose-700 dark:hover:text-rose-200 transition-all duration-300 liquid-glass px-4 py-2 rounded-2xl"
+              className="text-lg sm:text-xl xl:text-2xl font-serif font-bold text-rose-800 dark:text-rose-300 hover:text-rose-700 dark:hover:text-rose-200 transition-all duration-300 liquid-glass px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl whitespace-nowrap shrink-0"
             >
               🍷 Degustazione
             </Link>
 
-            <div className="hidden lg:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-1.5 xl:gap-3 min-w-0">
               <Link
                 href={hrefCards}
-                className={`px-4 py-2 rounded-2xl font-medium transition-all duration-300 liquid-glass ${
+                className={`px-3 xl:px-4 py-2 rounded-2xl text-sm xl:text-base font-medium whitespace-nowrap transition-all duration-300 liquid-glass ${
                   pathnameNoLang === "/cards"
                     ? "bg-rose-200/50 dark:bg-rose-900/50 text-rose-800 dark:text-rose-300"
                     : "hover:bg-rose-100/50 dark:hover:bg-rose-900/30 text-gray-600 dark:text-gray-300"
@@ -182,7 +185,7 @@ export default function Navbar() {
                 <>
                   <Link
                     href={hrefFavorites}
-                    className={`px-4 py-2 rounded-2xl font-medium transition-all duration-300 liquid-glass ${
+                    className={`px-3 xl:px-4 py-2 rounded-2xl text-sm xl:text-base font-medium whitespace-nowrap transition-all duration-300 liquid-glass ${
                       pathnameNoLang === "/favorites"
                         ? "bg-rose-200/50 dark:bg-rose-900/50 text-rose-800 dark:text-rose-300"
                         : "hover:bg-rose-100/50 dark:hover:bg-rose-900/30 text-gray-600 dark:text-gray-300"
@@ -192,7 +195,7 @@ export default function Navbar() {
                   </Link>
                   <Link
                     href={hrefAddCard}
-                    className={`px-4 py-2 rounded-2xl font-medium transition-all duration-300 liquid-glass ${
+                    className={`px-3 xl:px-4 py-2 rounded-2xl text-sm xl:text-base font-medium whitespace-nowrap transition-all duration-300 liquid-glass ${
                       pathnameNoLang === "/add-card"
                         ? "bg-rose-200/50 dark:bg-rose-900/50 text-rose-800 dark:text-rose-300"
                         : "hover:bg-rose-100/50 dark:hover:bg-rose-900/30 text-gray-600 dark:text-gray-300"
@@ -207,7 +210,7 @@ export default function Navbar() {
 
               <button
                 onClick={toggleTheme}
-                className="p-2.5 rounded-2xl liquid-glass text-rose-700 dark:text-amber-400 hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="p-2 xl:p-2.5 rounded-2xl liquid-glass shrink-0 text-rose-700 dark:text-amber-400 hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300 hover:scale-105 active:scale-95"
                 aria-label={
                   theme === "dark"
                     ? t(lang, "nav.theme.dark")
@@ -246,18 +249,18 @@ export default function Navbar() {
               </button>
 
               {isAuthenticated ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-1.5 xl:gap-3 shrink-0">
                   <Link
                     href={hrefProfile}
-                    className="flex items-center gap-2 liquid-glass px-3 py-2 rounded-2xl hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300"
+                    className="flex items-center gap-2 liquid-glass px-2.5 xl:px-3 py-1.5 xl:py-2 rounded-2xl hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300"
                   >
-                    <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-sm font-medium shadow-lg">
+                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-xs xl:text-sm font-medium shadow-lg shrink-0">
                       {currentUser?.name?.[0]?.toUpperCase() ||
                         currentUser?.username?.[0]?.toUpperCase() ||
                         currentUser?.email?.[0].toUpperCase() ||
                         "?"}
                     </div>
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300 max-w-[120px] truncate">
+                    <span className="text-xs xl:text-sm font-medium text-gray-700 dark:text-gray-300 max-w-[80px] xl:max-w-[120px] truncate">
                       {currentUser?.name ||
                         currentUser?.username ||
                         currentUser?.email}
@@ -265,7 +268,7 @@ export default function Navbar() {
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="px-4 py-2 rounded-2xl liquid-glass text-rose-700 dark:text-rose-400 font-medium hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300 hover:scale-105 active:scale-95"
+                    className="px-3 xl:px-4 py-2 rounded-2xl liquid-glass text-sm xl:text-base whitespace-nowrap text-rose-700 dark:text-rose-400 font-medium hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300 hover:scale-105 active:scale-95"
                   >
                     {t(lang, "nav.logout")}
                   </button>
@@ -273,7 +276,7 @@ export default function Navbar() {
               ) : (
                 <Link
                   href={hrefLogin}
-                  className="px-6 py-2.5 rounded-2xl liquid-btn-wine font-medium hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300"
+                  className="px-4 xl:px-6 py-2 xl:py-2.5 rounded-2xl liquid-btn-wine text-sm xl:text-base font-medium whitespace-nowrap hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-300"
                 >
                   {t(lang, "nav.login")}
                 </Link>
@@ -281,7 +284,10 @@ export default function Navbar() {
             </div>
 
             <button
-              className="lg:hidden p-2.5 rounded-2xl liquid-glass text-gray-600 dark:text-gray-300 hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300"
+              type="button"
+              aria-expanded={isMenuOpen}
+              aria-label="Toggle menu"
+              className="lg:hidden p-2.5 rounded-2xl liquid-glass text-gray-600 dark:text-gray-300 hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300 shrink-0"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
             >
               <svg
@@ -310,7 +316,7 @@ export default function Navbar() {
           </div>
 
           {isMenuOpen && (
-            <div className="lg:hidden py-4 border-t border-rose-200/30 dark:border-rose-800/30">
+            <div className="lg:hidden py-4 border-t border-rose-200/30 dark:border-rose-800/30 max-h-[calc(100vh-4.5rem)] overflow-y-auto">
               <div className="flex flex-col gap-3">
                 <Link
                   href={hrefCards}

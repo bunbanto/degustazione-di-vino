@@ -117,9 +117,9 @@ export default function ClientProfilePage() {
   return (
     <div className="min-h-screen">
       <Navbar />
-      <main className="pt-24 pb-12 px-4">
+      <main className="pt-8 pb-12 px-4">
         <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-8 text-center">
+          <h1 className="text-2xl sm:text-4xl font-serif font-bold text-rose-900 dark:text-rose-300 mb-6 sm:mb-8 text-center">
             {t(lang, "profile.dashboard")}
           </h1>
 
@@ -129,20 +129,20 @@ export default function ClientProfilePage() {
             </div>
           )}
 
-          <div className="glass-card rounded-2xl p-8 shadow-xl mb-8">
+          <div className="glass-card rounded-2xl p-5 sm:p-8 shadow-xl mb-8">
             {/* Avatar */}
             <div className="flex justify-center mb-6">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-3xl font-serif">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-2xl sm:text-3xl font-serif">
                 {firstLetter}
               </div>
             </div>
 
             {/* User Info */}
             <div className="text-center mb-6">
-              <h2 className="text-2xl font-bold text-rose-900 dark:text-rose-200 mb-1">
+              <h2 className="text-xl sm:text-2xl font-bold text-rose-900 dark:text-rose-200 mb-1 break-words">
                 {displayName}
               </h2>
-              <p className="text-rose-600 dark:text-rose-400">{user?.email}</p>
+              <p className="text-rose-600 dark:text-rose-400 break-all text-sm sm:text-base">{user?.email}</p>
               {user?.role && (
                 <span className="inline-block mt-2 px-3 py-1 bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300 rounded-full text-sm font-medium capitalize">
                   {user.role}
@@ -152,24 +152,24 @@ export default function ClientProfilePage() {
 
             {/* Stats */}
             <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
-              <div className="text-center p-3 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
-                <div className="text-lg sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
+              <div className="text-center p-2.5 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
+                <div className="text-base sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
                   {user?.favoritesCount ?? "-"}
                 </div>
                 <div className="text-xs sm:text-sm text-rose-700 dark:text-rose-400">
                   {t(lang, "profile.favorites")}
                 </div>
               </div>
-              <div className="text-center p-3 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
-                <div className="text-lg sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
+              <div className="text-center p-2.5 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
+                <div className="text-base sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
                   {user?.cardCount ?? "-"}
                 </div>
                 <div className="text-xs sm:text-sm text-rose-700 dark:text-rose-400">
                   {t(lang, "profile.myWines")}
                 </div>
               </div>
-              <div className="text-center p-3 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
-                <div className="text-lg sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
+              <div className="text-center p-2.5 sm:p-4 bg-rose-50 dark:bg-dark-700 rounded-xl">
+                <div className="text-sm sm:text-3xl font-bold text-rose-600 dark:text-rose-400">
                   {user?.createdAt
                     ? new Date(user.createdAt).toLocaleDateString(
                         lang === "uk"
@@ -211,7 +211,7 @@ export default function ClientProfilePage() {
                 href={withLang("/favorites", lang)}
                 className="flex items-center gap-4 p-4 bg-rose-50 dark:bg-dark-700 rounded-xl hover:bg-rose-100 dark:hover:bg-dark-600 transition-colors group"
               >
-                <div className="w-10 h-10 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
                   <svg
                     className="w-5 h-5"
                     fill="none"
@@ -240,7 +240,7 @@ export default function ClientProfilePage() {
                 href={withLang("/add-card", lang)}
                 className="flex items-center gap-4 p-4 bg-rose-50 dark:bg-dark-700 rounded-xl hover:bg-rose-100 dark:hover:bg-dark-600 transition-colors group"
               >
-                <div className="w-10 h-10 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
                   <svg
                     className="w-5 h-5"
                     fill="none"
@@ -269,7 +269,7 @@ export default function ClientProfilePage() {
                 href={withLang("/cards", lang)}
                 className="flex items-center gap-4 p-4 bg-rose-50 dark:bg-dark-700 rounded-xl hover:bg-rose-100 dark:hover:bg-dark-600 transition-colors group"
               >
-                <div className="w-10 h-10 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-rose-200 dark:bg-rose-900/50 flex items-center justify-center text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
                   <svg
                     className="w-5 h-5"
                     fill="none"

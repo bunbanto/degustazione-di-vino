@@ -30,10 +30,14 @@ export default function FilterPanel({
   const pathname = usePathname();
   const lang = getLangFromPath(pathname);
   const [localFilters, setLocalFilters] = useState<FilterParams>(filters);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
   const showWineFilters = isWineDrinkType(localFilters.type);
   const showBeerFilters = isBeerDrinkType(localFilters.type);
   const showColorFilters = hasDrinkColorOptions(localFilters.type);
   const colorOptions = getDrinkColorOptions(localFilters.type);
+  const activeFilterCount = Object.entries(filters).filter(
+    ([key, value]) => key !== "sort" && value !== undefined && value !== "",
+  ).length;
 
   const sanitizeFiltersForType = (nextFilters: FilterParams): FilterParams => {
     if (isWineDrinkType(nextFilters.type)) {
@@ -98,21 +102,28 @@ export default function FilterPanel({
       ) as FilterParams,
     );
     onFilterChange(sanitizedFilters);
+    setIsMobileOpen(false);
   };
 
   const clearFilters = () => {
     const clearedFilters: FilterParams = {};
     setLocalFilters(clearedFilters);
     onFilterChange(clearedFilters);
+    setIsMobileOpen(false);
   };
 
   return (
-    <div className="liquid-glass-heavy fluid-rounded-2xl p-6 sticky top-24">
+    <div className="liquid-glass-heavy fluid-rounded-2xl p-4 sm:p-6 lg:sticky lg:top-24">
       {/* Header with glass effect */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold text-rose-900 dark:text-rose-300 flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setIsMobileOpen((prev) => !prev)}
+          aria-expanded={isMobileOpen}
+          className="flex items-center gap-2 text-lg sm:text-xl font-bold text-rose-900 dark:text-rose-300 lg:cursor-default"
+        >
           <svg
-            className="w-5 h-5"
+            className="w-5 h-5 shrink-0"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -124,16 +135,50 @@ export default function FilterPanel({
               d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"
             />
           </svg>
-          {t(lang, "filter.title")}
-        </h2>
-        <button
-          onClick={clearFilters}
-          className="text-sm text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 underline transition-colors"
-        >
-          {t(lang, "filter.clear")}
+          <span>{t(lang, "filter.title")}</span>
+          {activeFilterCount > 0 && (
+            <span className="inline-flex items-center justify-center rounded-full bg-rose-600 px-2 py-0.5 text-xs font-semibold text-white">
+              {activeFilterCount}
+            </span>
+          )}
+          <svg
+            className={`w-4 h-4 transition-transform lg:hidden ${
+              isMobileOpen ? "rotate-180" : ""
+            }`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
         </button>
+        <div className="flex items-center gap-3">
+          {activeFilterCount > 0 && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="text-sm text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 underline transition-colors"
+            >
+              {t(lang, "filter.clear")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setIsMobileOpen((prev) => !prev)}
+            className="lg:hidden px-3 py-1 rounded-xl liquid-glass text-xs font-semibold text-rose-700 dark:text-rose-300"
+          >
+            {isMobileOpen ? t(lang, "filter.hide") : t(lang, "filter.show")}
+          </button>
+        </div>
       </div>
 
+      <div className={isMobileOpen ? "block mt-5" : "hidden lg:block lg:mt-6"}>
       {/* Search with liquid input */}
       <div className="mb-6">
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
@@ -145,7 +190,7 @@ export default function FilterPanel({
             placeholder={t(lang, "filter.search.placeholder")}
             value={localFilters.search || ""}
             onChange={(e) => handleChange("search", e.target.value)}
-            className="liquid-input pl-24"
+            className="liquid-input"
           />
         </div>
       </div>
@@ -291,8 +336,8 @@ export default function FilterPanel({
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
           {t(lang, "filter.price")}
         </label>
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex-1 min-w-0">
             <input
               type="number"
               min="0"
@@ -307,8 +352,8 @@ export default function FilterPanel({
               className="liquid-input w-full"
             />
           </div>
-          <span className="text-gray-400">—</span>
-          <div className="flex-1">
+          <span className="text-gray-400 shrink-0">—</span>
+          <div className="flex-1 min-w-0">
             <input
               type="number"
               min="0"
@@ -331,7 +376,7 @@ export default function FilterPanel({
         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
           {t(lang, "filter.minRating")}
         </label>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
           <input
             type="range"
             min="0"
@@ -341,7 +386,7 @@ export default function FilterPanel({
             onChange={(e) =>
               handleChange("minRating", parseFloat(e.target.value))
             }
-            className="flex-1 accent-rose-600 dark:accent-rose-500 h-2 rounded-full appearance-none cursor-pointer"
+            className="min-w-0 flex-1 accent-rose-600 dark:accent-rose-500 h-2 rounded-full appearance-none cursor-pointer"
             style={{
               background: `linear-gradient(to right, #df4b51 0%, #df4b51 ${(localFilters.minRating || 0) * 10}%, rgba(148, 163, 184, 0.3) ${(localFilters.minRating || 0) * 10}%, rgba(148, 163, 184, 0.3) 100%)`,
             }}
@@ -354,6 +399,7 @@ export default function FilterPanel({
 
       {/* Apply Button with liquid wine gradient */}
       <button
+        type="button"
         onClick={applyFilters}
         className="w-full py-3.5 liquid-btn-wine rounded-2xl font-semibold hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2"
       >
@@ -372,6 +418,7 @@ export default function FilterPanel({
         </svg>
         {t(lang, "filter.apply")}
       </button>
+      </div>
     </div>
   );
 }
