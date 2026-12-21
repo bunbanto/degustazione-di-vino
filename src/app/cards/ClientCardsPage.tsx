@@ -27,6 +27,12 @@ function CardsPageContent({
     minRating: searchParams.get("minRating")
       ? parseFloat(searchParams.get("minRating")!)
       : undefined,
+    minPrice: searchParams.get("minPrice")
+      ? parseFloat(searchParams.get("minPrice")!)
+      : undefined,
+    maxPrice: searchParams.get("maxPrice")
+      ? parseFloat(searchParams.get("maxPrice")!)
+      : undefined,
     search: searchParams.get("search") || undefined,
     country: searchParams.get("country") || undefined,
     sort: searchParams.get("sortField")

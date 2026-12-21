@@ -46,6 +46,12 @@ function CardsContent({ initialFilters, initialPage }: CardsContentProps) {
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [isRandomLoading, setIsRandomLoading] = useState(false);
 
+  const initialFiltersKey = JSON.stringify(initialFilters);
+  useEffect(() => {
+    setFilters(JSON.parse(initialFiltersKey) as FilterParams);
+    setCurrentPage(initialPage);
+  }, [initialFiltersKey, initialPage]);
+
   // Get current user from userStore
   const currentUser = useUserStore((state) => state.currentUser);
   const currentUserId = currentUser?.id?.toString() || currentUser?._id || null;
