@@ -17,6 +17,7 @@ import {
 } from "@/lib/optimistic";
 import { useUserStore } from "@/store/userStore";
 import { DEFAULT_LANG } from "@/i18n/i18n";
+import { getCanonicalCountryName } from "@/utils/countryFlag";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
@@ -443,7 +444,10 @@ export const cardsAPI = {
     formData.append("frizzante", String(card.frizzante || false));
     formData.append("unfiltered", String(card.unfiltered || false));
     formData.append("winery", card.winery || "");
-    formData.append("country", card.country || "");
+    formData.append(
+      "country",
+      card.country ? getCanonicalCountryName(card.country) : "",
+    );
     if (card.region) formData.append("region", card.region);
     if (card.anno !== undefined && card.anno !== null)
       formData.append("anno", String(card.anno));

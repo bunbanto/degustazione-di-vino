@@ -3,7 +3,11 @@
 import { useId, useMemo, useState } from "react";
 import countries from "i18n-iso-countries";
 import type { Lang } from "@/i18n/i18n";
-import { getCountryFlagCode } from "@/utils/countryFlag";
+import {
+  getCanonicalCountryNameByCode,
+  getCountryFlagCode,
+  getCountryLabel,
+} from "@/utils/countryFlag";
 
 interface CountrySelectProps {
   value: string;
@@ -43,12 +47,14 @@ export default function CountrySelect({
 
   const selectedCode = getCountryFlagCode(value, lang);
   const selectedOption = options.find((option) => option.code === selectedCode);
+  const displayValue =
+    selectedOption?.name ?? (value ? getCountryLabel(value, lang) : "");
   const visibleOptions = options.filter((option) =>
     normalizeSearch(option.name).includes(normalizeSearch(query.trim())),
   );
 
   const selectOption = (option: (typeof options)[number]) => {
-    onChange(option.name);
+    onChange(getCanonicalCountryNameByCode(option.code) || option.name);
     setQuery("");
     setIsOpen(false);
     setActiveIndex(0);
@@ -65,7 +71,7 @@ export default function CountrySelect({
         aria-expanded={isOpen && visibleOptions.length > 0}
         aria-controls={isOpen && visibleOptions.length > 0 ? listboxId : undefined}
         aria-activedescendant={isOpen && visibleOptions[activeIndex] ? `${listboxId}-${visibleOptions[activeIndex].code}` : undefined}
-        value={isOpen ? query : selectedOption?.name ?? value}
+        value={isOpen ? query : displayValue}
         onFocus={() => {
           setQuery("");
           setActiveIndex(0);

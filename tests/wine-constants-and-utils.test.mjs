@@ -100,5 +100,26 @@ test("countryFlag resolves localized country names and regional flags", () => {
   assert.equal(flags.getCountryFlagCode("Scotland", "en"), "gb-sct");
   assert.equal(flags.getCountryFlagCode("Шотландія", "uk"), "gb-sct");
   assert.equal(flags.getCountryFlagCode("Scozia", "it"), "gb-sct");
+  assert.equal(flags.getCountryFlagCode("United States", "en"), "us");
+  assert.equal(flags.getCountryFlagCode("USA", "uk"), "us");
+  assert.equal(flags.getCountryFlagCode("Сполучені Штати", "uk"), "us");
+  assert.equal(flags.getCountryFlagCode("Велика Британія", "uk"), "gb");
+  assert.equal(flags.getCountryFlagCode("IT", "uk"), "it");
   assert.equal(flags.getCountryFlagCode("", "en"), null);
+
+  assert.equal(flags.getCountryLabel("Італія", "en"), "Italy");
+  assert.equal(flags.getCountryLabel("Італія", "it"), "Italia");
+  assert.equal(flags.getCountryLabel("Italia", "uk"), "Італія");
+  assert.equal(flags.getCountryLabel("Scotland", "uk"), "Шотландія");
+  assert.equal(flags.getCountryLabel("Шотландія", "it"), "Scozia");
+  assert.equal(flags.getCountryLabel("USA", "uk"), "США");
+  assert.equal(flags.getCountryLabel("США", "en"), "United States of America");
+  assert.equal(flags.getCountryLabel("Custom Land", "uk"), "Custom Land");
+
+  assert.equal(flags.getCanonicalCountryName("Італія"), "Italy");
+  assert.equal(flags.getCanonicalCountryName("Italia"), "Italy");
+  assert.equal(flags.getCanonicalCountryName("Шотландія"), "Scotland");
+  assert.equal(flags.getCanonicalCountryName("США"), "United States of America");
+  assert.equal(flags.getCanonicalCountryNameByCode("fr"), "France");
+  assert.equal(flags.getCanonicalCountryNameByCode("gb-sct"), "Scotland");
 });

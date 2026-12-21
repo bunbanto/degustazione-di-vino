@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { AdminEdit } from "@/types";
 import { t, type Lang } from "@/i18n/i18n";
+import { getCountryLabel } from "@/utils/countryFlag";
 
 const FIELD_LABELS: Record<string, Record<Lang, string>> = {
   name: { uk: "Назва", en: "Name", it: "Nome" },
@@ -155,14 +156,19 @@ function renderChange(change: AdminEdit["changes"][number], lang: Lang) {
     );
   }
 
+  const formatFieldValue = (val: unknown) =>
+    change.field === "country" && typeof val === "string" && val.trim()
+      ? getCountryLabel(val, lang)
+      : formatValue(val, lang);
+
   return (
     <div>
       <span className="font-medium text-gray-700 dark:text-gray-300">
         {getFieldLabel(change.field, lang)}:
       </span>{" "}
-      <span className="break-words">{formatValue(change.oldValue, lang)}</span>
+      <span className="break-words">{formatFieldValue(change.oldValue)}</span>
       <span className="mx-1">→</span>
-      <span className="break-words">{formatValue(change.newValue, lang)}</span>
+      <span className="break-words">{formatFieldValue(change.newValue)}</span>
     </div>
   );
 }

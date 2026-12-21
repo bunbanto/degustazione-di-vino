@@ -1,4 +1,4 @@
-import { getCountryFlagCode } from "@/utils/countryFlag";
+import { getCountryFlagCode, getCountryLabel } from "@/utils/countryFlag";
 import { getWineTypeLabel, isWineDrinkType } from "@/constants/wine";
 import type { Lang } from "@/i18n/i18n";
 import type { WineCard } from "@/types";
@@ -46,7 +46,7 @@ export function WineCardMeta({ card, displayVolume, lang }: WineCardMetaProps) {
                 className={`fi fi-${getCountryFlagCode(card.country, lang)}`}
               />
             )}
-            {card.country}
+            {getCountryLabel(card.country, lang)}
           </span>
         )}
         {showWineFields && card.region && (

@@ -2,6 +2,7 @@ import ClientCardViewPage from "./ClientCardViewPage";
 import type { Metadata } from "next";
 import { DEFAULT_LANG, t } from "@/i18n/i18n";
 import { getLocaleFromLang } from "@/i18n/i18n";
+import { getCountryLabel } from "@/utils/countryFlag";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -58,7 +59,7 @@ export async function generateMetadata({
   if (card && card.name) {
     const details: string[] = [];
     if (card.winery) details.push(card.winery);
-    if (card.country) details.push(card.country);
+    if (card.country) details.push(getCountryLabel(card.country, lang));
     if (card.year || card.anno) details.push(`${card.year || card.anno} рік`);
     if (card.volume) details.push(`${card.volume} мл`);
     if (card.rating) details.push(`rating ${card.rating.toFixed(1)}/10`);

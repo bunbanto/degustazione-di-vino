@@ -1,6 +1,6 @@
 "use client";
 
-import { getCountryFlagCode } from "@/utils/countryFlag";
+import { getCountryFlagCode, getCountryLabel } from "@/utils/countryFlag";
 import { WineCard } from "@/types";
 import Link from "next/link";
 import Image from "next/image";
@@ -331,7 +331,7 @@ export default function WineCardModal({
                 className={`fi fi-${getCountryFlagCode(card.country, lang)}`}
               />
             )}
-                    {card.country}
+                    {getCountryLabel(card.country, lang)}
                   </span>
                 )}
                 {card.region && (

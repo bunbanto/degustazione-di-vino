@@ -400,10 +400,15 @@ export default function EditCardModal({
               }`}
             >
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label
+                  htmlFor="edit-card-country"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                >
                   {t(lang, "form.country")}
                 </label>
                 <CountrySelect
+                  inputId="edit-card-country"
+                  name="country"
                   value={formData.country}
                   lang={lang}
                   onChange={(country) => handleChange("country", country)}

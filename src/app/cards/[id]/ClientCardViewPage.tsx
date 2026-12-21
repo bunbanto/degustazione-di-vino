@@ -1,6 +1,6 @@
 "use client";
 
-import { getCountryFlagCode } from "@/utils/countryFlag";
+import { getCountryFlagCode, getCountryLabel } from "@/utils/countryFlag";
 import { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter, useParams } from "next/navigation";
 import Link from "next/link";
@@ -413,7 +413,7 @@ export default function ClientCardViewPage() {
                 className={`fi fi-${getCountryFlagCode(card.country, lang)}`}
               />
             )}
-                        {card.country}
+                        {getCountryLabel(card.country, lang)}
                       </span>
                     )}
                     {showWineFields && card.region && (

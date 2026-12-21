@@ -2,6 +2,7 @@ import ClientCardViewPage from "@/app/cards/[id]/ClientCardViewPage";
 import type { Metadata } from "next";
 import { getLocaleFromLang, t, type Lang } from "@/i18n/i18n";
 import { SUPPORTED_LANGS } from "@/i18n/locales";
+import { getCountryLabel } from "@/utils/countryFlag";
 
 interface PageProps {
   params: Promise<{ lang: Lang; id: string }>;
@@ -53,7 +54,7 @@ export async function generateMetadata({
   if (card?.name) {
     const details: string[] = [];
     if (card.winery) details.push(card.winery);
-    if (card.country) details.push(card.country);
+    if (card.country) details.push(getCountryLabel(card.country, lang));
     if (card.year || card.anno) {
       details.push(
         lang === "en"
