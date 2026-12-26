@@ -1,14 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authAPI, getApiErrorMessage } from "@/services/api";
 import { useUserStore } from "@/store/userStore";
 import { t } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
-import { getUserRole } from "@/lib/wineCardUtils";
-import { mergeUserWithProfileExtras } from "@/lib/profileExtras";
+import { buildUserFromServerProfile } from "@/lib/profileExtras";
 import {
   getFirebaseAuth,
   googleProvider,
@@ -27,11 +26,21 @@ export default function ClientLoginPage() {
     password: "",
   });
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("reset") === "success") {
+      setSuccessMessage(t(lang, "status.passwordResetSuccess"));
+    }
+  }, [lang]);
+
   const handleGoogleLogin = async () => {
     setError("");
+    setSuccessMessage("");
     if (!isFirebaseConfigured) {
       setError(t(lang, "auth.firebaseNotConfigured"));
       return;
@@ -45,19 +54,10 @@ export default function ClientLoginPage() {
       const idToken = await credential.user.getIdToken();
       const response = await authAPI.googleLogin(idToken);
       const serverUser = response.user;
-      const userData = mergeUserWithProfileExtras({
-        _id: serverUser._id,
-        id: serverUser.id || serverUser._id,
+      const userData = buildUserFromServerProfile(serverUser, {
         name: serverUser.name || serverUser.username || t(lang, "common.user"),
         username:
           serverUser.username || serverUser.name || t(lang, "common.user"),
-        email: serverUser.email,
-        role: getUserRole(serverUser),
-        bio: serverUser.bio,
-        avatar: serverUser.avatar,
-        createdAt: serverUser.createdAt,
-        cardCount: serverUser.cardCount ?? 0,
-        favoritesCount: serverUser.favoritesCount ?? 0,
       });
 
       localStorage.setItem("token", response.token);
@@ -74,6 +74,7 @@ export default function ClientLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setSuccessMessage("");
     setLoading(true);
 
     try {
@@ -85,28 +86,16 @@ export default function ClientLoginPage() {
         );
         // After registration, switch to login mode
         setIsRegister(false);
-        setError(t(lang, "status.registerSuccess"));
+        setSuccessMessage(t(lang, "status.registerSuccess"));
       } else {
         const response = await authAPI.login(formData.email, formData.password);
 
         // Зберігаємо дані з відповіді сервера
         const serverUser = response.user;
-        const userData = mergeUserWithProfileExtras({
-          _id: serverUser._id,
-          id: serverUser.id || serverUser._id,
-          name: serverUser.name || formData.name || t(lang, "common.user"),
-          username:
-            serverUser.username ||
-            serverUser.name ||
-            formData.name ||
-            t(lang, "common.user"),
-          email: serverUser.email || formData.email,
-          role: getUserRole(serverUser),
-          bio: serverUser.bio,
-          avatar: serverUser.avatar,
-          createdAt: serverUser.createdAt,
-          cardCount: serverUser.cardCount ?? 0,
-          favoritesCount: serverUser.favoritesCount ?? 0,
+        const userData = buildUserFromServerProfile(serverUser, {
+          name: formData.name || t(lang, "common.user"),
+          username: formData.name || t(lang, "common.user"),
+          email: formData.email,
         });
 
         localStorage.setItem("token", response.token);
@@ -153,14 +142,14 @@ export default function ClientLoginPage() {
 
         {/* Form Card with heavy liquid glass */}
         <div className="liquid-glass-heavy fluid-rounded-2xl sm:fluid-rounded-3xl p-5 sm:p-8 shadow-2xl">
+          {successMessage && (
+            <div className="mb-6 p-4 rounded-2xl text-sm backdrop-blur-md bg-green-100/80 dark:bg-green-900/50 text-green-700 dark:text-green-400">
+              {successMessage}
+            </div>
+          )}
+
           {error && (
-            <div
-              className={`mb-6 p-4 rounded-2xl text-sm backdrop-blur-md ${
-                error === t(lang, "status.registerSuccess")
-                  ? "bg-green-100/80 dark:bg-green-900/50 text-green-700 dark:text-green-400"
-                  : "bg-red-100/80 dark:bg-red-900/50 text-red-700 dark:text-red-400"
-              }`}
-            >
+            <div className="mb-6 p-4 rounded-2xl text-sm backdrop-blur-md bg-red-100/80 dark:bg-red-900/50 text-red-700 dark:text-red-400">
               {error}
             </div>
           )}
@@ -213,12 +202,22 @@ export default function ClientLoginPage() {
             </div>
 
             <div>
-              <label
-                htmlFor="login-password"
-                className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
-              >
-                {t(lang, "login.password")}
-              </label>
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <label
+                  htmlFor="login-password"
+                  className="block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  {t(lang, "login.password")}
+                </label>
+                {!isRegister && (
+                  <Link
+                    href={withLang("/forgot-password", lang)}
+                    className="text-xs font-medium text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 underline"
+                  >
+                    {t(lang, "login.forgotPassword")}
+                  </Link>
+                )}
+              </div>
               <input
                 id="login-password"
                 name="password"
@@ -318,6 +317,7 @@ export default function ClientLoginPage() {
               onClick={() => {
                 setIsRegister(!isRegister);
                 setError("");
+                setSuccessMessage("");
               }}
               className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-300 underline text-sm liquid-glass px-4 py-2 rounded-full transition-all hover:scale-105"
             >

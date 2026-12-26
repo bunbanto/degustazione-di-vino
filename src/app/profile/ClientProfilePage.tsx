@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import ProfileEditForm from "@/components/profile/ProfileEditForm";
+import ProfilePasswordForm from "@/components/profile/ProfilePasswordForm";
 import ProfileActivityTabs, {
   type ProfileTab,
 } from "@/components/profile/ProfileActivityTabs";
@@ -22,8 +23,8 @@ import {
 } from "@/constants/pagination";
 import { t } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
-import { getUserRole } from "@/lib/wineCardUtils";
 import {
+  buildUserFromServerProfile,
   getProfileUserId,
   getUserComments,
   getUserCreatedCards,
@@ -53,6 +54,7 @@ export default function ClientProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [isEditing, setIsEditing] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [localSaveNotice, setLocalSaveNotice] = useState("");
 
@@ -125,19 +127,7 @@ export default function ClientProfilePage() {
         const profile = await authAPI.getProfile();
         const profileData = profile.user || profile;
 
-        const userWithId: User = mergeUserWithProfileExtras({
-          id: profileData.id || profileData._id,
-          _id: profileData._id,
-          name: profileData.name || profileData.username || "",
-          username: profileData.username || profileData.name || "",
-          email: profileData.email || "",
-          role: getUserRole(profileData),
-          bio: profileData.bio,
-          avatar: profileData.avatar,
-          createdAt: profileData.createdAt,
-          cardCount: profileData.cardCount ?? 0,
-          favoritesCount: profileData.favoritesCount ?? 0,
-        });
+        const userWithId: User = buildUserFromServerProfile(profileData);
 
         setUser(userWithId);
         setCurrentUser(userWithId);
@@ -227,6 +217,14 @@ export default function ClientProfilePage() {
     setLocalSaveNotice(
       result.serverEndpointMissing ? t(lang, "profile.edit.savedLocalNote") : "",
     );
+  };
+
+  const handlePasswordUpdated = (updatedUser: User) => {
+    setUser(updatedUser);
+    setCurrentUser(updatedUser);
+    setIsChangingPassword(false);
+    setLocalSaveNotice("");
+    setSaveMessage(t(lang, "profile.password.saved"));
   };
 
   const handleRate = async (cardId: string, rating: number) => {
@@ -461,6 +459,7 @@ export default function ClientProfilePage() {
                 onClick={() => {
                   setSaveMessage("");
                   setLocalSaveNotice("");
+                  setIsChangingPassword(false);
                   setIsEditing((prev) => !prev);
                 }}
                 className="px-6 py-2 liquid-btn-wine rounded-full text-sm font-semibold hover:shadow-lg transition-all"
@@ -468,6 +467,23 @@ export default function ClientProfilePage() {
                 {isEditing
                   ? t(lang, "profile.edit.cancel")
                   : t(lang, "profile.edit")}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSaveMessage("");
+                  setLocalSaveNotice("");
+                  setIsEditing(false);
+                  setIsChangingPassword((prev) => !prev);
+                }}
+                className="px-6 py-2 liquid-glass rounded-full text-sm font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100/70 dark:hover:bg-rose-900/40 transition-all"
+              >
+                {isChangingPassword
+                  ? t(lang, "profile.password.cancel")
+                  : user?.hasPassword === false
+                    ? t(lang, "profile.password.setButton")
+                    : t(lang, "profile.password.button")}
               </button>
 
               <button
@@ -485,6 +501,15 @@ export default function ClientProfilePage() {
                 lang={lang}
                 onCancel={() => setIsEditing(false)}
                 onUpdated={handleProfileUpdated}
+              />
+            )}
+
+            {isChangingPassword && user && (
+              <ProfilePasswordForm
+                user={user}
+                lang={lang}
+                onCancel={() => setIsChangingPassword(false)}
+                onUpdated={handlePasswordUpdated}
               />
             )}
           </div>

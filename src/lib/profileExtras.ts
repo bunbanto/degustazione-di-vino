@@ -1,4 +1,4 @@
-import { isCardAuthor, getUserIdString } from "@/lib/wineCardUtils";
+import { isCardAuthor, getUserIdString, getUserRole } from "@/lib/wineCardUtils";
 import type { Comment, User, WineCard } from "@/types";
 
 export interface ProfileExtras {
@@ -74,6 +74,44 @@ export function mergeUserWithProfileExtras<T extends User>(user: T): T {
     bio: user.bio !== undefined ? user.bio : extras.bio,
     avatar: user.avatar !== undefined ? user.avatar : extras.avatar,
   };
+}
+
+export function buildUserFromServerProfile(
+  profileData: Partial<User>,
+  fallback?: Partial<User> | null,
+): User {
+  const email = profileData.email || fallback?.email || "";
+  const name =
+    profileData.name ||
+    profileData.username ||
+    fallback?.name ||
+    fallback?.username ||
+    "";
+  const username =
+    profileData.username ||
+    profileData.name ||
+    fallback?.username ||
+    fallback?.name ||
+    "";
+
+  return mergeUserWithProfileExtras({
+    id: profileData.id || profileData._id || fallback?.id,
+    _id: profileData._id || fallback?._id,
+    name,
+    username,
+    email,
+    role: getUserRole({
+      email,
+      role: profileData.role || fallback?.role,
+    }),
+    bio: profileData.bio ?? fallback?.bio,
+    avatar: profileData.avatar ?? fallback?.avatar,
+    hasPassword: profileData.hasPassword ?? fallback?.hasPassword,
+    createdAt: profileData.createdAt || fallback?.createdAt,
+    cardCount: profileData.cardCount ?? fallback?.cardCount ?? 0,
+    favoritesCount:
+      profileData.favoritesCount ?? fallback?.favoritesCount ?? 0,
+  });
 }
 
 export function validateAvatarFile(

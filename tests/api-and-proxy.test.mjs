@@ -203,13 +203,124 @@ test("proxy redirects unprefixed routes to default lang and preserves localized 
   assert.equal(cardsRes.status, 307);
   assert.equal(new URL(cardsRes.headers.get("location")).pathname, "/en/cards/abc");
 
+  const forgotRes = proxyMod.proxy(makeReq("/forgot-password"));
+  assert.equal(forgotRes.status, 307);
+  assert.equal(new URL(forgotRes.headers.get("location")).pathname, "/en/forgot-password");
+
+  const resetRes = proxyMod.proxy(makeReq("/reset-password"));
+  assert.equal(resetRes.status, 307);
+  assert.equal(new URL(resetRes.headers.get("location")).pathname, "/en/reset-password");
+
   const ukRes = proxyMod.proxy(makeReq("/uk/cards"));
   assert.equal(ukRes.headers.get("x-middleware-next"), "1");
 
   const matcherRegex = new RegExp(`^${proxyMod.config.matcher[0]}$`);
   assert.equal(matcherRegex.test("/cards"), true);
+  assert.equal(matcherRegex.test("/forgot-password"), true);
+  assert.equal(matcherRegex.test("/reset-password"), true);
   assert.equal(matcherRegex.test("/api/cards"), false);
   assert.equal(matcherRegex.test("/__/auth/handler"), false);
   assert.equal(matcherRegex.test("/__/firebase/init.json"), false);
   assert.equal(matcherRegex.test("/wine-hero.jpeg"), false);
+});
+
+test("authAPI password recovery and changePassword call expected endpoints and update session", async () => {
+  const storage = createMockStorage();
+  storage.setItem("token", "old-token");
+  globalThis.window = { dispatchEvent() {} };
+  globalThis.localStorage = storage;
+
+  const apiMod = loadModule("src/services/api.ts");
+  const { useUserStore } = loadModule("src/store/userStore.ts");
+  const originalPublicPost = apiMod.publicApi.post;
+  const originalPublicGet = apiMod.publicApi.get;
+  const originalApiPut = apiMod.default.put;
+
+  const calls = [];
+  try {
+    useUserStore.getState().setCurrentUser({
+      _id: "u1",
+      name: "Yurii",
+      email: "yurii@example.com",
+      role: "user",
+      hasPassword: true,
+    });
+
+    apiMod.publicApi.post = async (url, data) => {
+      calls.push({ method: "publicPost", url, data });
+      return { data: { message: "ok" } };
+    };
+    apiMod.publicApi.get = async (url, config) => {
+      calls.push({ method: "publicGet", url, config });
+      return { data: { valid: true } };
+    };
+    apiMod.default.put = async (url, data) => {
+      calls.push({ method: "apiPut", url, data });
+      return {
+        data: {
+          message: "Password updated successfully",
+          token: "new-jwt-token",
+          user: {
+            _id: "u1",
+            name: "Yurii",
+            email: "yurii@example.com",
+            role: "user",
+            hasPassword: true,
+          },
+        },
+      };
+    };
+
+    const forgotRes = await apiMod.authAPI.forgotPassword(" yurii@example.com ", "uk");
+    assert.deepEqual(forgotRes, { message: "ok" });
+
+    const verifyRes = await apiMod.authAPI.verifyResetToken("a".repeat(64));
+    assert.deepEqual(verifyRes, { valid: true });
+
+    const resetRes = await apiMod.authAPI.resetPassword("a".repeat(64), "newSecret123", "it");
+    assert.deepEqual(resetRes, { message: "ok" });
+
+    const changeRes = await apiMod.authAPI.changePassword({
+      currentPassword: "oldSecret123",
+      newPassword: "newSecret123",
+      lang: "en",
+    });
+
+    assert.equal(changeRes.token, "new-jwt-token");
+    assert.equal(storage.getItem("token"), "new-jwt-token");
+    assert.equal(useUserStore.getState().currentUser.hasPassword, true);
+
+    assert.deepEqual(calls, [
+      {
+        method: "publicPost",
+        url: "/auth/forgot-password",
+        data: { email: "yurii@example.com", lang: "uk" },
+      },
+      {
+        method: "publicGet",
+        url: "/auth/reset-password/verify",
+        config: { params: { token: "a".repeat(64) } },
+      },
+      {
+        method: "publicPost",
+        url: "/auth/reset-password",
+        data: { token: "a".repeat(64), password: "newSecret123", lang: "it" },
+      },
+      {
+        method: "apiPut",
+        url: "/auth/password",
+        data: {
+          currentPassword: "oldSecret123",
+          newPassword: "newSecret123",
+          lang: "en",
+        },
+      },
+    ]);
+  } finally {
+    apiMod.publicApi.post = originalPublicPost;
+    apiMod.publicApi.get = originalPublicGet;
+    apiMod.default.put = originalApiPut;
+    delete globalThis.window;
+    delete globalThis.localStorage;
+  }
 });

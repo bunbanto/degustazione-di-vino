@@ -8,8 +8,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUserStore } from "@/store/userStore";
 import { SUPPORTED_LANGS, t, type Lang } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
-import { getUserRole } from "@/lib/wineCardUtils";
-import { mergeUserWithProfileExtras } from "@/lib/profileExtras";
+import { buildUserFromServerProfile } from "@/lib/profileExtras";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -52,19 +51,7 @@ export default function Navbar() {
           throw new Error("Profile response is empty");
         }
 
-        const userData = mergeUserWithProfileExtras({
-          id: profileData.id || profileData._id,
-          _id: profileData._id,
-          name: profileData.name || profileData.username || "",
-          username: profileData.username || profileData.name || "",
-          email: profileData.email,
-          role: getUserRole(profileData),
-          bio: profileData.bio,
-          avatar: profileData.avatar,
-          createdAt: profileData.createdAt,
-          cardCount: profileData.cardCount ?? 0,
-          favoritesCount: profileData.favoritesCount ?? 0,
-        });
+        const userData = buildUserFromServerProfile(profileData);
 
         useUserStore.getState().setCurrentUser(userData);
         if (!cancelled) {

@@ -10,14 +10,17 @@ import {
   ToggleFavoriteResponse,
   ProfileUpdateInput,
   ProfileUpdateResult,
+  MessageResponse,
+  VerifyResetTokenResponse,
+  ChangePasswordInput,
+  ChangePasswordResponse,
   User,
 } from "@/types";
 import {
+  buildUserFromServerProfile,
   getProfileUserId,
-  mergeUserWithProfileExtras,
   saveProfileExtras,
 } from "@/lib/profileExtras";
-import { getUserRole } from "@/lib/wineCardUtils";
 import { hybridCache } from "@/lib/cache";
 import {
   createOptimisticRatingUpdate,
@@ -25,7 +28,7 @@ import {
   optimisticManager,
 } from "@/lib/optimistic";
 import { useUserStore } from "@/store/userStore";
-import { DEFAULT_LANG } from "@/i18n/i18n";
+import { DEFAULT_LANG, type Lang } from "@/i18n/i18n";
 import { getCanonicalCountryName } from "@/utils/countryFlag";
 
 const API_BASE_URL = (
@@ -309,33 +312,17 @@ export const authAPI = {
         saveProfileExtras(userId, { bio, avatar });
       }
 
-      const nextUser: User = mergeUserWithProfileExtras({
-        id: profileData.id || profileData._id || currentUser?.id,
-        _id: profileData._id || currentUser?._id,
-        name:
-          profileData.name ||
-          profileData.username ||
-          trimmedName ||
-          currentUser?.name ||
-          "",
-        username:
-          profileData.username ||
-          profileData.name ||
-          trimmedName ||
-          currentUser?.username ||
-          "",
-        email: profileData.email || trimmedEmail || currentUser?.email || "",
-        role: getUserRole({
-          email: profileData.email || trimmedEmail || currentUser?.email || "",
-          role: profileData.role || currentUser?.role,
-        }),
-        bio: profileData.bio ?? bio,
-        avatar: profileData.avatar ?? avatar,
-        createdAt: profileData.createdAt || currentUser?.createdAt,
-        cardCount: profileData.cardCount ?? currentUser?.cardCount ?? 0,
-        favoritesCount:
-          profileData.favoritesCount ?? currentUser?.favoritesCount ?? 0,
-      });
+      const nextUser: User = buildUserFromServerProfile(
+        {
+          ...profileData,
+          name: profileData.name || profileData.username || trimmedName,
+          username: profileData.username || profileData.name || trimmedName,
+          email: profileData.email || trimmedEmail,
+          bio: profileData.bio ?? bio,
+          avatar: profileData.avatar ?? avatar,
+        },
+        currentUser,
+      );
 
       useUserStore.getState().setCurrentUser(nextUser);
       return { user: nextUser, savedToServer: true };
@@ -366,6 +353,84 @@ export const authAPI = {
       }
       throw error;
     }
+  },
+
+  forgotPassword: async (
+    email: string,
+    lang: Lang = DEFAULT_LANG,
+  ): Promise<MessageResponse> => {
+    const response = await publicApi.post<MessageResponse>(
+      "/auth/forgot-password",
+      {
+        email: email.trim(),
+        lang,
+      },
+    );
+    return response.data;
+  },
+
+  verifyResetToken: async (
+    token: string,
+  ): Promise<VerifyResetTokenResponse> => {
+    const response = await publicApi.get<VerifyResetTokenResponse>(
+      "/auth/reset-password/verify",
+      {
+        params: { token },
+      },
+    );
+    return response.data;
+  },
+
+  resetPassword: async (
+    token: string,
+    password: string,
+    lang: Lang = DEFAULT_LANG,
+  ): Promise<MessageResponse> => {
+    const response = await publicApi.post<MessageResponse>(
+      "/auth/reset-password",
+      {
+        token,
+        password,
+        lang,
+      },
+    );
+    return response.data;
+  },
+
+  changePassword: async (
+    data: ChangePasswordInput,
+  ): Promise<ChangePasswordResponse> => {
+    const payload: ChangePasswordInput = {
+      newPassword: data.newPassword,
+      lang: data.lang || DEFAULT_LANG,
+    };
+    if (data.currentPassword !== undefined) {
+      payload.currentPassword = data.currentPassword;
+    }
+
+    const response = await api.put<ChangePasswordResponse>(
+      "/auth/password",
+      payload,
+    );
+    const currentUser = useUserStore.getState().currentUser;
+    const nextUser = buildUserFromServerProfile(
+      {
+        ...response.data.user,
+        hasPassword: response.data.user.hasPassword ?? true,
+      },
+      currentUser,
+    );
+
+    if (typeof window !== "undefined") {
+      localStorage.setItem("token", response.data.token);
+      localStorage.setItem("user", JSON.stringify(nextUser));
+    }
+    useUserStore.getState().setCurrentUser(nextUser);
+
+    return {
+      ...response.data,
+      user: nextUser,
+    };
   },
 };
 
@@ -1074,4 +1139,5 @@ export const cacheUtils = {
   },
 };
 
+export { publicApi };
 export default api;

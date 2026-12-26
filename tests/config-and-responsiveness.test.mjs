@@ -59,8 +59,11 @@ test("client components place 'use client' on the very first line", () => {
     "src/app/cards/[id]/ClientCardViewPage.tsx",
     "src/app/favorites/ClientFavoritesPage.tsx",
     "src/app/login/ClientLoginPage.tsx",
+    "src/app/forgot-password/ClientForgotPasswordPage.tsx",
+    "src/app/reset-password/ClientResetPasswordPage.tsx",
     "src/app/profile/ClientProfilePage.tsx",
     "src/components/profile/ProfileEditForm.tsx",
+    "src/components/profile/ProfilePasswordForm.tsx",
     "src/components/profile/ProfileActivityTabs.tsx",
     "src/utils/removeImageBackground.ts",
   ];

@@ -76,9 +76,30 @@ export interface User {
   role: string;
   bio?: string;
   avatar?: string;
+  hasPassword?: boolean;
   createdAt?: string;
   cardCount?: number;
   favoritesCount?: number;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface VerifyResetTokenResponse {
+  valid: boolean;
+}
+
+export interface ChangePasswordInput {
+  currentPassword?: string;
+  newPassword: string;
+  lang?: string;
+}
+
+export interface ChangePasswordResponse {
+  message: string;
+  token: string;
+  user: User;
 }
 
 export interface ProfileUpdateInput {
