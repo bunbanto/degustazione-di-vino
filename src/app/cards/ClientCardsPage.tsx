@@ -5,15 +5,18 @@ import { Suspense } from "react";
 import CardsContent from "@/components/CardsContent";
 import { CardsPageSuspenseLoader } from "@/components/Loaders";
 import { FilterParams } from "@/types";
+import { normalizePageSize, type PageSizeOption } from "@/constants/pagination";
 
 interface ClientCardsPageProps {
   initialFilters?: FilterParams;
   initialPage?: number;
+  initialLimit?: PageSizeOption;
 }
 
 function CardsPageContent({
   initialFilters,
   initialPage,
+  initialLimit,
 }: ClientCardsPageProps) {
   const searchParams = useSearchParams();
 
@@ -48,7 +51,16 @@ function CardsPageContent({
     initialPage ||
     (searchParams.get("page") ? parseInt(searchParams.get("page")!) : 1);
 
-  return <CardsContent initialFilters={filters} initialPage={page} />;
+  const limit =
+    initialLimit ?? normalizePageSize(searchParams.get("limit"));
+
+  return (
+    <CardsContent
+      initialFilters={filters}
+      initialPage={page}
+      initialLimit={limit}
+    />
+  );
 }
 
 export default function ClientCardsPage(props: ClientCardsPageProps) {

@@ -34,16 +34,25 @@ import {
 import { t, tfPlural } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
 
-export default function ClientCardViewPage() {
+interface ClientCardViewPageProps {
+  initialCard?: WineCard | null;
+}
+
+export default function ClientCardViewPage({
+  initialCard = null,
+}: ClientCardViewPageProps) {
   const router = useRouter();
   const params = useParams();
   const pathname = usePathname();
   const lang = getLangFromPath(pathname);
   const id = params.id as string;
 
-  const [loading, setLoading] = useState(true);
+  const hasInitialCard = Boolean(initialCard && initialCard._id === id);
+  const [loading, setLoading] = useState(!hasInitialCard);
   const [error, setError] = useState("");
-  const [card, setCard] = useState<WineCard | null>(null);
+  const [card, setCard] = useState<WineCard | null>(
+    hasInitialCard ? initialCard : null,
+  );
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [imgStage, setImgStage] = useState<"optimized" | "unoptimized" | "error">("optimized");
 
@@ -67,9 +76,16 @@ export default function ClientCardViewPage() {
   const [isFavoriteLoading, setIsFavoriteLoading] = useState(false);
   const previousFavoriteRef = useRef<boolean | null>(null);
 
-  // Fetch card data - only on mount and id change
+  // Fetch card data (or silently refresh user-specific state when SSR initialCard is present)
   useEffect(() => {
     let isMounted = true;
+    const hasInitial = Boolean(initialCard && initialCard._id === id);
+
+    if (hasInitial && initialCard) {
+      setCard(initialCard);
+      setLoading(false);
+      setError("");
+    }
 
     const fetchCard = async () => {
       try {
@@ -100,7 +116,7 @@ export default function ClientCardViewPage() {
           previousFavoriteRef.current = isCardFavorite;
         }
       } catch (err: any) {
-        if (isMounted) {
+        if (isMounted && !hasInitial) {
           if (err?.response?.status === 404) {
             setError(t(lang, "status.cardNotFound"));
           } else {
@@ -119,7 +135,7 @@ export default function ClientCardViewPage() {
     return () => {
       isMounted = false;
     };
-  }, [id, lang]);
+  }, [id, lang, initialCard]);
 
   // Check if current user can manage the card
   const canManageCurrentCard = canManageCard(card, currentUser);

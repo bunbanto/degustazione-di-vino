@@ -1,17 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-
-interface User {
-  id?: string | number;
-  _id?: string;
-  username?: string;
-  name?: string;
-  email: string;
-  role: string;
-  createdAt?: string;
-  cardCount?: number;
-  favoritesCount?: number;
-}
+import type { User } from "@/types";
 
 interface UserStore {
   // Current logged in user

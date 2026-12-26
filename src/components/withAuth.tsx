@@ -6,6 +6,7 @@ import { useUserStore } from "@/store/userStore";
 import { withLang, getLangFromPath } from "@/i18n/routeUtils";
 import { authAPI } from "@/services/api";
 import { getUserRole } from "@/lib/wineCardUtils";
+import { mergeUserWithProfileExtras } from "@/lib/profileExtras";
 import { t } from "@/i18n/i18n";
 
 /**
@@ -38,17 +39,19 @@ export function withAuth<P extends object>(WrappedComponent: ComponentType<P>) {
           const profileData = (profileResp as any)?.user || profileResp;
 
           if (profileData) {
-            const userData = {
+            const userData = mergeUserWithProfileExtras({
               id: profileData.id || profileData._id,
               _id: profileData._id,
               name: profileData.name || profileData.username || "",
               username: profileData.username || profileData.name || "",
               email: profileData.email,
               role: getUserRole(profileData),
+              bio: profileData.bio,
+              avatar: profileData.avatar,
               createdAt: profileData.createdAt,
               cardCount: profileData.cardCount ?? 0,
               favoritesCount: profileData.favoritesCount ?? 0,
-            };
+            });
 
             setCurrentUser(userData);
             localStorage.setItem("user", JSON.stringify(userData));

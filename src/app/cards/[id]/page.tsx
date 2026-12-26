@@ -1,74 +1,30 @@
 import ClientCardViewPage from "./ClientCardViewPage";
 import type { Metadata } from "next";
-import { DEFAULT_LANG, t } from "@/i18n/i18n";
-import { getLocaleFromLang } from "@/i18n/i18n";
-import { getCountryLabel } from "@/utils/countryFlag";
+import { DEFAULT_LANG, getLocaleFromLang, t } from "@/i18n/i18n";
+import { getServerCardById } from "@/lib/cardServer";
+import {
+  buildCardMetaDescription,
+  buildCardProductJsonLd,
+  serializeJsonLd,
+} from "@/lib/cardSeo";
+import { SITE_NAME } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-interface MetadataCard {
-  name?: string;
-  winery?: string;
-  country?: string;
-  year?: number;
-  anno?: number;
-  volume?: number | string;
-  rating?: number;
-  img?: string;
-  image?: string;
-}
-
-async function getCardData(id: string) {
-  const API_BASE_URL = (
-    process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
-  ).replace(/\/$/, "");
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/cards/${id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      next: { revalidate: 60 },
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return response.json();
-  } catch (error) {
-    console.error("Error fetching card data:", error);
-    return null;
-  }
 }
 
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const resolvedParams = await params;
-  // This route DOES NOT include [lang], so keep metadata deterministic.
-  // Language-specific metadata is handled by /cards/[id]/[lang] route.
   const lang = DEFAULT_LANG;
   const locale = getLocaleFromLang(lang);
 
-  const card = (await getCardData(resolvedParams.id)) as MetadataCard | null;
+  const card = await getServerCardById(resolvedParams.id);
   const canonicalUrl = `/cards/${resolvedParams.id}`;
 
-  if (card && card.name) {
-    const details: string[] = [];
-    if (card.winery) details.push(card.winery);
-    if (card.country) details.push(getCountryLabel(card.country, lang));
-    if (card.year || card.anno) details.push(`${card.year || card.anno} рік`);
-    if (card.volume) details.push(`${card.volume} мл`);
-    if (card.rating) details.push(`rating ${card.rating.toFixed(1)}/10`);
-
-    const description =
-      details.length > 0
-        ? `${card.name} - ${details.join(", ")}.`
-        : `${card.name}.`;
-
+  if (card?.name) {
+    const description = buildCardMetaDescription(card, lang);
     const imageUrl = card.img || card.image || "/opengraph-image";
 
     return {
@@ -80,7 +36,7 @@ export async function generateMetadata({
       openGraph: {
         type: "article",
         locale,
-        siteName: "Degustazione di Vino",
+        siteName: SITE_NAME,
         url: canonicalUrl,
         title: card.name,
         description,
@@ -105,8 +61,22 @@ export async function generateMetadata({
 }
 
 export default async function CardViewPage({ params }: PageProps) {
-  // Note: this route is /cards/[id] (no [lang] param). Keep it functional but
-  // language-specific UI is handled by components/other [lang] routes.
-  await params;
-  return <ClientCardViewPage />;
+  const { id } = await params;
+  const card = await getServerCardById(id);
+  const canonicalPath = `/cards/${id}`;
+  const jsonLd = card
+    ? buildCardProductJsonLd(card, DEFAULT_LANG, canonicalPath)
+    : null;
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
+      <ClientCardViewPage initialCard={card} />
+    </>
+  );
 }

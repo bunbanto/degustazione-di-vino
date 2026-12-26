@@ -74,9 +74,24 @@ export interface User {
   name?: string;
   email: string;
   role: string;
+  bio?: string;
+  avatar?: string;
   createdAt?: string;
   cardCount?: number;
   favoritesCount?: number;
+}
+
+export interface ProfileUpdateInput {
+  name?: string;
+  email?: string;
+  bio?: string;
+  avatar?: string;
+}
+
+export interface ProfileUpdateResult {
+  user: User;
+  savedToServer: boolean;
+  serverEndpointMissing?: boolean;
 }
 
 export interface AuthResponse {

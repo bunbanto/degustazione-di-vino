@@ -2,45 +2,16 @@ import ClientCardViewPage from "@/app/cards/[id]/ClientCardViewPage";
 import type { Metadata } from "next";
 import { getLocaleFromLang, t, type Lang } from "@/i18n/i18n";
 import { SUPPORTED_LANGS } from "@/i18n/locales";
-import { getCountryLabel } from "@/utils/countryFlag";
+import { getServerCardById } from "@/lib/cardServer";
+import {
+  buildCardMetaDescription,
+  buildCardProductJsonLd,
+  serializeJsonLd,
+} from "@/lib/cardSeo";
+import { SITE_NAME } from "@/lib/seo";
 
 interface PageProps {
   params: Promise<{ lang: Lang; id: string }>;
-}
-
-interface MetadataCard {
-  name?: string;
-  winery?: string;
-  country?: string;
-  year?: number;
-  anno?: number;
-  rating?: number;
-  img?: string;
-  image?: string;
-}
-
-async function getCardData(id: string) {
-  const API_BASE_URL = (
-    process.env.NEXT_PUBLIC_API_URL || "https://vine-cc3e9-api.web.app"
-  ).replace(/\/$/, "");
-
-  try {
-    const response = await fetch(`${API_BASE_URL}/cards/${id}`, {
-      headers: {
-        "Content-Type": "application/json",
-      },
-      next: { revalidate: 60 },
-    });
-
-    if (!response.ok) {
-      return null;
-    }
-
-    return response.json();
-  } catch (error) {
-    console.error("Error fetching card data:", error);
-    return null;
-  }
 }
 
 export async function generateMetadata({
@@ -48,28 +19,11 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { lang, id } = await params;
   const locale = getLocaleFromLang(lang);
-  const card = (await getCardData(id)) as MetadataCard | null;
+  const card = await getServerCardById(id);
   const canonicalUrl = `/${lang}/cards/${id}`;
 
   if (card?.name) {
-    const details: string[] = [];
-    if (card.winery) details.push(card.winery);
-    if (card.country) details.push(getCountryLabel(card.country, lang));
-    if (card.year || card.anno) {
-      details.push(
-        lang === "en"
-          ? `${card.year || card.anno}`
-          : lang === "it"
-            ? `anno ${card.year || card.anno}`
-            : `${card.year || card.anno} рік`,
-      );
-    }
-    if (card.rating) details.push(`rating ${card.rating.toFixed(1)}/10`);
-
-    const description =
-      details.length > 0
-        ? `${card.name} - ${details.join(", ")}.`
-        : `${card.name}.`;
+    const description = buildCardMetaDescription(card, lang);
     const imageUrl = card.img || card.image || "/opengraph-image";
 
     return {
@@ -87,7 +41,7 @@ export async function generateMetadata({
       openGraph: {
         type: "article",
         locale,
-        siteName: "Degustazione di Vino",
+        siteName: SITE_NAME,
         url: canonicalUrl,
         title: card.name,
         description,
@@ -114,11 +68,27 @@ export async function generateMetadata({
         ]),
       ),
     },
-    openGraph: { url: canonicalUrl, locale, siteName: "Degustazione di Vino" },
+    openGraph: { url: canonicalUrl, locale, siteName: SITE_NAME },
   };
 }
 
 export default async function CardViewPage({ params }: PageProps) {
-  await params;
-  return <ClientCardViewPage />;
+  const { lang, id } = await params;
+  const card = await getServerCardById(id);
+  const canonicalPath = `/${lang}/cards/${id}`;
+  const jsonLd = card
+    ? buildCardProductJsonLd(card, lang, canonicalPath)
+    : null;
+
+  return (
+    <>
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+        />
+      )}
+      <ClientCardViewPage initialCard={card} />
+    </>
+  );
 }

@@ -8,7 +8,16 @@ import {
   CommentsResponse,
   FavoritesResponse,
   ToggleFavoriteResponse,
+  ProfileUpdateInput,
+  ProfileUpdateResult,
+  User,
 } from "@/types";
+import {
+  getProfileUserId,
+  mergeUserWithProfileExtras,
+  saveProfileExtras,
+} from "@/lib/profileExtras";
+import { getUserRole } from "@/lib/wineCardUtils";
 import { hybridCache } from "@/lib/cache";
 import {
   createOptimisticRatingUpdate,
@@ -275,9 +284,88 @@ export const authAPI = {
     return response.data;
   },
 
-  updateProfile: async (data: { name?: string; email?: string }) => {
-    const response = await api.put("/auth/profile", data);
-    return response.data;
+  updateProfile: async (
+    data: ProfileUpdateInput,
+  ): Promise<ProfileUpdateResult> => {
+    const trimmedName = data.name?.trim();
+    const trimmedEmail = data.email?.trim();
+    const bio = data.bio !== undefined ? data.bio.trim() : undefined;
+    const avatar = data.avatar !== undefined ? data.avatar.trim() : undefined;
+
+    const currentUser = useUserStore.getState().currentUser;
+    const userId = getProfileUserId(currentUser);
+
+    const payload: ProfileUpdateInput = {};
+    if (trimmedName) payload.name = trimmedName;
+    if (trimmedEmail) payload.email = trimmedEmail;
+    if (bio !== undefined) payload.bio = bio;
+    if (avatar !== undefined) payload.avatar = avatar;
+
+    try {
+      const response = await api.put("/auth/profile", payload);
+      const profileData = response.data?.user || response.data;
+
+      if (userId) {
+        saveProfileExtras(userId, { bio, avatar });
+      }
+
+      const nextUser: User = mergeUserWithProfileExtras({
+        id: profileData.id || profileData._id || currentUser?.id,
+        _id: profileData._id || currentUser?._id,
+        name:
+          profileData.name ||
+          profileData.username ||
+          trimmedName ||
+          currentUser?.name ||
+          "",
+        username:
+          profileData.username ||
+          profileData.name ||
+          trimmedName ||
+          currentUser?.username ||
+          "",
+        email: profileData.email || trimmedEmail || currentUser?.email || "",
+        role: getUserRole({
+          email: profileData.email || trimmedEmail || currentUser?.email || "",
+          role: profileData.role || currentUser?.role,
+        }),
+        bio: profileData.bio ?? bio,
+        avatar: profileData.avatar ?? avatar,
+        createdAt: profileData.createdAt || currentUser?.createdAt,
+        cardCount: profileData.cardCount ?? currentUser?.cardCount ?? 0,
+        favoritesCount:
+          profileData.favoritesCount ?? currentUser?.favoritesCount ?? 0,
+      });
+
+      useUserStore.getState().setCurrentUser(nextUser);
+      return { user: nextUser, savedToServer: true };
+    } catch (error) {
+      if (
+        axios.isAxiosError(error) &&
+        (error.response?.status === 404 || error.response?.status === 405)
+      ) {
+        if (userId) {
+          saveProfileExtras(userId, { bio, avatar });
+        }
+
+        const baseUser: User = currentUser ?? {
+          email: trimmedEmail || "",
+          role: "user",
+        };
+        const updatedLocalUser: User = {
+          ...baseUser,
+          bio,
+          avatar,
+        };
+        useUserStore.getState().setCurrentUser(updatedLocalUser);
+        return {
+          user: updatedLocalUser,
+          savedToServer: false,
+          serverEndpointMissing: true,
+        };
+      }
+      throw error;
+    }
   },
 };
 
@@ -751,7 +839,179 @@ export const cardsAPI = {
     const response = await api.get(`/favorites/${cardId}`);
     return response.data;
   },
+
+  getAllCatalogCards: async (options?: {
+    maxPages?: number;
+    forceRefresh?: boolean;
+  }): Promise<WineCard[]> => {
+    const maxPages = options?.maxPages ?? Infinity;
+    const limit = 100;
+    const batchSize = 4;
+
+    const fetchPage = (pageNum: number) =>
+      options?.forceRefresh
+        ? fetchCardsFromServer(undefined, { page: pageNum, limit })
+        : cardsAPI.getAll(undefined, { page: pageNum, limit });
+
+    const firstPage = await fetchPage(1);
+    const allCards: WineCard[] = [...firstPage.cards];
+    const pagesToFetch = Math.min(Math.max(1, firstPage.totalPages), maxPages);
+
+    for (let startPage = 2; startPage <= pagesToFetch; startPage += batchSize) {
+      const endPage = Math.min(pagesToFetch, startPage + batchSize - 1);
+      const batchPages = Array.from(
+        { length: endPage - startPage + 1 },
+        (_, index) => fetchPage(startPage + index),
+      );
+      const batchResults = await Promise.all(batchPages);
+      batchResults.forEach((pageResult) => {
+        allCards.push(...pageResult.cards);
+      });
+    }
+
+    const seen = new Set<string>();
+    return allCards.filter((card) => {
+      if (!card._id || seen.has(card._id)) return false;
+      seen.add(card._id);
+      return true;
+    });
+  },
+
+  getRandom: async (
+    filters?: FilterParams,
+    options?: {
+      knownTotal?: number;
+      excludeCardId?: string;
+      randomFn?: () => number;
+    },
+  ): Promise<WineCard | null> => {
+    if (!options?.randomFn) {
+      try {
+        const params = buildCardsQueryParams(filters, undefined, false);
+        if (
+          options?.excludeCardId &&
+          /^[a-fA-F0-9]{24}$/.test(options.excludeCardId)
+        ) {
+          params.set("excludeId", options.excludeCardId);
+        }
+        const query = params.toString();
+        const response = await api.get<WineCard>(
+          query ? `/cards/random?${query}` : "/cards/random",
+        );
+        return response.data;
+      } catch (error) {
+        if (axios.isAxiosError(error)) {
+          const status = error.response?.status;
+          const hasActiveFilter = Boolean(
+            filters &&
+              Object.entries(filters).some(
+                ([key, value]) =>
+                  key !== "sort" && value !== undefined && value !== "",
+              ),
+          );
+          if (status === 404 && hasActiveFilter) {
+            try {
+              const fallbackRes = await api.get<WineCard>("/cards/random");
+              return fallbackRes.data;
+            } catch {
+              // Fall through to limit=1 page strategy below
+            }
+          } else if (status !== 404 && status !== 400 && status !== 501) {
+            throw error;
+          }
+        } else {
+          throw error;
+        }
+      }
+    }
+
+    const rng = options?.randomFn ?? Math.random;
+    let effectiveFilters = filters;
+    let total: number = options?.knownTotal ?? -1;
+
+    if (total < 0) {
+      const probe = await fetchCardsFromServer(effectiveFilters, {
+        page: 1,
+        limit: 1,
+      });
+      total = probe.total;
+    }
+
+    const hasActiveFilter = Boolean(
+      effectiveFilters &&
+        Object.entries(effectiveFilters).some(
+          ([key, value]) =>
+            key !== "sort" && value !== undefined && value !== "",
+        ),
+    );
+
+    if (total <= 0 && hasActiveFilter) {
+      effectiveFilters = undefined;
+      const fallbackProbe = await fetchCardsFromServer(undefined, {
+        page: 1,
+        limit: 1,
+      });
+      total = fallbackProbe.total;
+    }
+
+    if (total <= 0) {
+      return null;
+    }
+
+    let randomPage = Math.min(total, Math.max(1, Math.floor(rng() * total) + 1));
+    let pageResult = await fetchCardsFromServer(effectiveFilters, {
+      page: randomPage,
+      limit: 1,
+    });
+    let picked = pageResult.cards[0] ?? null;
+
+    if (picked && total > 1 && options?.excludeCardId === picked._id) {
+      randomPage = (randomPage % total) + 1;
+      pageResult = await fetchCardsFromServer(effectiveFilters, {
+        page: randomPage,
+        limit: 1,
+      });
+      picked = pageResult.cards[0] ?? picked;
+    }
+
+    return picked;
+  },
 };
+
+function buildCardsQueryParams(
+  filters?: FilterParams,
+  pagination?: PaginationParams,
+  includeSort: boolean = true,
+): URLSearchParams {
+  const params = new URLSearchParams();
+
+  if (filters) {
+    if (filters.search) params.set("search", filters.search);
+    if (filters.type) params.set("type", filters.type);
+    if (filters.sweetness) params.set("sweetness", filters.sweetness);
+    if (filters.color) params.set("color", filters.color);
+    if (filters.frizzante) params.set("frizzante", "true");
+    if (filters.unfiltered) params.set("unfiltered", "true");
+    if (filters.minRating)
+      params.set("minRating", filters.minRating.toString());
+    if (filters.minPrice) params.set("minPrice", filters.minPrice.toString());
+    if (filters.maxPrice) params.set("maxPrice", filters.maxPrice.toString());
+    if (filters.winery) params.set("winery", filters.winery);
+    if (filters.country) params.set("country", filters.country);
+    if (filters.region) params.set("region", filters.region);
+    if (includeSort && filters.sort) {
+      params.set("sortField", filters.sort.field);
+      params.set("sortDirection", filters.sort.direction);
+    }
+  }
+
+  if (pagination) {
+    params.set("page", pagination.page.toString());
+    params.set("limit", pagination.limit.toString());
+  }
+
+  return params;
+}
 
 async function fetchCardsInBackground(
   filters?: FilterParams,
@@ -772,32 +1032,7 @@ async function fetchCardsFromServer(
   filters?: FilterParams,
   pagination?: PaginationParams,
 ) {
-  const params = new URLSearchParams();
-
-  if (filters) {
-    if (filters.search) params.set("search", filters.search);
-    if (filters.type) params.set("type", filters.type);
-    if (filters.sweetness) params.set("sweetness", filters.sweetness);
-    if (filters.color) params.set("color", filters.color);
-    if (filters.frizzante) params.set("frizzante", "true");
-    if (filters.unfiltered) params.set("unfiltered", "true");
-    if (filters.minRating)
-      params.set("minRating", filters.minRating.toString());
-    if (filters.minPrice) params.set("minPrice", filters.minPrice.toString());
-    if (filters.maxPrice) params.set("maxPrice", filters.maxPrice.toString());
-    if (filters.winery) params.set("winery", filters.winery);
-    if (filters.country) params.set("country", filters.country);
-    if (filters.region) params.set("region", filters.region);
-    if (filters.sort) {
-      params.set("sortField", filters.sort.field);
-      params.set("sortDirection", filters.sort.direction);
-    }
-  }
-
-  if (pagination) {
-    params.set("page", pagination.page.toString());
-    params.set("limit", pagination.limit.toString());
-  }
+  const params = buildCardsQueryParams(filters, pagination, true);
 
   const response = await api.get(`/cards?${params.toString()}`);
 

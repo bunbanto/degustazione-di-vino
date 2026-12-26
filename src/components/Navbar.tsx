@@ -9,6 +9,7 @@ import { useUserStore } from "@/store/userStore";
 import { SUPPORTED_LANGS, t, type Lang } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
 import { getUserRole } from "@/lib/wineCardUtils";
+import { mergeUserWithProfileExtras } from "@/lib/profileExtras";
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -51,17 +52,19 @@ export default function Navbar() {
           throw new Error("Profile response is empty");
         }
 
-        const userData = {
+        const userData = mergeUserWithProfileExtras({
           id: profileData.id || profileData._id,
           _id: profileData._id,
           name: profileData.name || profileData.username || "",
           username: profileData.username || profileData.name || "",
           email: profileData.email,
           role: getUserRole(profileData),
+          bio: profileData.bio,
+          avatar: profileData.avatar,
           createdAt: profileData.createdAt,
           cardCount: profileData.cardCount ?? 0,
           favoritesCount: profileData.favoritesCount ?? 0,
-        };
+        });
 
         useUserStore.getState().setCurrentUser(userData);
         if (!cancelled) {
@@ -254,12 +257,25 @@ export default function Navbar() {
                     href={hrefProfile}
                     className="flex items-center gap-2 liquid-glass px-2.5 xl:px-3 py-1.5 xl:py-2 rounded-2xl hover:bg-rose-100/50 dark:hover:bg-rose-900/30 transition-all duration-300"
                   >
-                    <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-xs xl:text-sm font-medium shadow-lg shrink-0">
-                      {currentUser?.name?.[0]?.toUpperCase() ||
-                        currentUser?.username?.[0]?.toUpperCase() ||
-                        currentUser?.email?.[0].toUpperCase() ||
-                        "?"}
-                    </div>
+                    {currentUser?.avatar ? (
+                      <img
+                        src={currentUser.avatar}
+                        alt={
+                          currentUser?.name ||
+                          currentUser?.username ||
+                          currentUser?.email ||
+                          "Avatar"
+                        }
+                        className="w-7 h-7 xl:w-8 xl:h-8 rounded-xl object-cover shadow-lg shrink-0"
+                      />
+                    ) : (
+                      <div className="w-7 h-7 xl:w-8 xl:h-8 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white text-xs xl:text-sm font-medium shadow-lg shrink-0">
+                        {currentUser?.name?.[0]?.toUpperCase() ||
+                          currentUser?.username?.[0]?.toUpperCase() ||
+                          currentUser?.email?.[0].toUpperCase() ||
+                          "?"}
+                      </div>
+                    )}
                     <span className="text-xs xl:text-sm font-medium text-gray-700 dark:text-gray-300 max-w-[80px] xl:max-w-[120px] truncate">
                       {currentUser?.name ||
                         currentUser?.username ||

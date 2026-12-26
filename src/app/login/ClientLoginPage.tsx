@@ -8,6 +8,7 @@ import { useUserStore } from "@/store/userStore";
 import { t } from "@/i18n/i18n";
 import { getLangFromPath, withLang } from "@/i18n/routeUtils";
 import { getUserRole } from "@/lib/wineCardUtils";
+import { mergeUserWithProfileExtras } from "@/lib/profileExtras";
 import {
   getFirebaseAuth,
   googleProvider,
@@ -44,7 +45,7 @@ export default function ClientLoginPage() {
       const idToken = await credential.user.getIdToken();
       const response = await authAPI.googleLogin(idToken);
       const serverUser = response.user;
-      const userData = {
+      const userData = mergeUserWithProfileExtras({
         _id: serverUser._id,
         id: serverUser.id || serverUser._id,
         name: serverUser.name || serverUser.username || t(lang, "common.user"),
@@ -52,10 +53,12 @@ export default function ClientLoginPage() {
           serverUser.username || serverUser.name || t(lang, "common.user"),
         email: serverUser.email,
         role: getUserRole(serverUser),
+        bio: serverUser.bio,
+        avatar: serverUser.avatar,
         createdAt: serverUser.createdAt,
         cardCount: serverUser.cardCount ?? 0,
         favoritesCount: serverUser.favoritesCount ?? 0,
-      };
+      });
 
       localStorage.setItem("token", response.token);
       localStorage.setItem("user", JSON.stringify(userData));
@@ -88,7 +91,7 @@ export default function ClientLoginPage() {
 
         // Зберігаємо дані з відповіді сервера
         const serverUser = response.user;
-        const userData = {
+        const userData = mergeUserWithProfileExtras({
           _id: serverUser._id,
           id: serverUser.id || serverUser._id,
           name: serverUser.name || formData.name || t(lang, "common.user"),
@@ -99,10 +102,12 @@ export default function ClientLoginPage() {
             t(lang, "common.user"),
           email: serverUser.email || formData.email,
           role: getUserRole(serverUser),
+          bio: serverUser.bio,
+          avatar: serverUser.avatar,
           createdAt: serverUser.createdAt,
           cardCount: serverUser.cardCount ?? 0,
           favoritesCount: serverUser.favoritesCount ?? 0,
-        };
+        });
 
         localStorage.setItem("token", response.token);
         localStorage.setItem("user", JSON.stringify(userData));
